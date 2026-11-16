@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Sync harness</title>
+<style>body{margin:0;display:flex;gap:8px;font:12px system-ui;background:#ccc}iframe{border:0;background:#fff;height:100vh}#w{width:390px}#k{flex:1}</style></head><body>
+<script>
+// In-memory stand-in for the artifact db/user capabilities (test only).
+(function(){
+  const store=new Map(),subs=new Set(),leases={};
+  const cp=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
+  function merge(a,b){const o=Object.assign({},a);for(const k in b){o[k]=(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))?merge(a[k],b[k]):cp(b[k])}return o}
+  const snap=p=>{const d=store.get(p);return{id:p.split('/').pop(),exists:!!d,data:()=>cp(d),metadata:{fromCache:false,hasPendingWrites:false}}};
+  const notify=()=>setTimeout(()=>subs.forEach(s=>s.fire()),20);
+  const coll=p=>p.split('/').slice(0,-1).join('/');
+  function run(c,f){return [...store.keys()].filter(p=>coll(p)===c&&f.every(([k,op,v])=>{const x=store.get(p)[k];return op==='=='?x===v:op==='>='?x>=v:true})).sort()}
+  function doc(p){return{id:p.split('/').pop(),path:p,
+    get:async()=>snap(p),set:async d=>{store.set(p,cp(d));notify()},
+    update:async d=>{if(!store.has(p))throw{code:'invalid_argument',message:'missing'};store.set(p,merge(store.get(p),d));notify()},
+    delete:async()=>{store.delete(p);notify()},
+    acquire:async({holder,ttlMs})=>{const n=Date.now(),L=leases[p];if(L&&L.exp>n&&L.holder!==holder)return{acquired:false};leases[p]={holder,exp:n+Math.max(1000,ttlMs||30000)};return{acquired:true}},
+    onSnapshot(cb){const s={fire:()=>cb(snap(p))};subs.add(s);setTimeout(s.fire,10);return()=>subs.delete(s)}}}
+  function query(c,f){return{where:(k,op,v)=>query(c,f.concat([[k,op,v]])),
+    get:async()=>{const ps=run(c,f);return{docs:ps.map(snap),size:ps.length,empty:!ps.length,docChanges:()=>[],metadata:{fromCache:false}}},
+    onSnapshot(cb){let prev=new Map();const s={fire:()=>{const ps=run(c,f),cur=new Map(ps.map(p=>[p,JSON.stringify(store.get(p))])),ch=[];
+      cur.forEach((v,p)=>{if(!prev.has(p))ch.push({type:'added',doc:snap(p)});else if(prev.get(p)!==v)ch.push({type:'modified',doc:snap(p)})});
+      prev.forEach((v,p)=>{if(!cur.has(p))ch.push({type:'removed',doc:{id:p.split('/').pop(),exists:false,data:()=>undefined}})});prev=cur;
+      cb({docs:ps.map(snap),size:ps.length,empty:!ps.length,docChanges:()=>ch,metadata:{fromCache:false,hasPendingWrites:false}})}};subs.add(s);setTimeout(s.fire,10);return()=>subs.delete(s)}}}
+  const DB={doc,collection:c=>Object.assign(query(c,[]),{path:c,doc:id=>doc(c+'/'+(id||Math.random().toString(36).slice(2)))})};
+  window.STORE=store;
+  window.makeClaude=u=>({use:async n=>n==='db'?DB:n==='user'?{id:async()=>u,can:async()=>true,canEdit:async()=>u==='owner',isOwner:async()=>u==='owner',profiles:async ids=>Object.fromEntries([].concat(ids).map(i=>[i,{name:i[0].toUpperCase()+i.slice(1)}]))}:null});
+})();
+</script>
+<iframe id="w" src="/frame?u=priya#waiter"></iframe><iframe id="k" src="/frame?u=owner#kitchen"></iframe>
+</body></html>

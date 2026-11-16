@@ -7,3 +7,12 @@
 - In-app integrity check + scripts/verify/integrity.mjs
 - Light dark-green theme by default, optional dark mode
 - Hosted link: print preview and copy-to-clipboard instead of print/download
+
+## fix-1 — Waiter ordering + live multi-device sync (2026-11-16)
+- New **Waiter** page (phone-first): pick table → tap dishes → review with kitchen notes → send; "My orders" with ready-to-serve alerts, Mark served, Add items
+- **Add items to a running bill** (new KOT, items tagged "added" on the kitchen ticket, totals recalculated) — also from the bill window
+- Share link now syncs live across devices (shared database): orders, kitchen board, tables, sold-out dishes, menu/profile
+- Bill/KOT numbers allocated under a short lease so two devices never get the same number
+- Each order records who took it and an action history (activity log shows staff names)
+- Access: staff with Contributor access take orders and mark dishes sold out; only owner/editors change prices, profile and erase data
+- Offline file unchanged in behaviour (this device only)

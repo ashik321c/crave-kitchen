@@ -13,3 +13,6 @@
 [ERP-20261116-7IBG | 00:30 | AGENT-2 | PHASE-6 | FIX] Security pass: backup import could inject markup via enum fields — strict schema + refuse on failed integrity
 [ERP-20261116-7IBG | 00:32 | AGENT-4 | PHASE-6 | INFO] Output review PASS WITH NOTES
 [ERP-20261116-7IBG | 00:33 | AGENT-5 | PHASE-7 | INFO] Senior review APPROVED (scores in reviews/senior-review.md)
+[ERP-20261116-7IBG | 07:40 | AGENT-2 | PHASE-5 | INFO] Owner request: waiter ordering page whose orders reach the kitchen on other devices — classified STRUCTURAL (data layer); owner said "yes" to the proposed approach
+[ERP-20261116-7IBG | 07:47 | AGENT-4 | PHASE-6 | INFO] Two-device harness (scripts/test/harness.html): waiter→kitchen sync, ready alert, add items (K0002), concurrent orders numbered 2 and 3 uniquely, verify 7/7
+[ERP-20261116-7IBG | 07:52 | AGENT-2 | PHASE-6 | INFO] Published v2 with db + user capabilities; seeded shared/config, live/stock, counters/main; rules checked: view reads menu, interact cannot write config

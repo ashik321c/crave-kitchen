@@ -9,4 +9,6 @@ Data is saved in that browser. Export a backup daily: Settings → Export backup
 
 **Local test server (optional):** `node scripts/serve.mjs` → http://127.0.0.1:4173
 
-`dist/crev-kitchen.html` is the build used for the shareable link (same app, page wrapper removed).
+`dist/crev-kitchen.html` is the build used for the shareable link (same app, page wrapper removed). On the link it syncs live across devices; the offline file keeps data on one device.
+
+**Two-device sync test:** `node scripts/serve.mjs` then open http://127.0.0.1:4173/harness

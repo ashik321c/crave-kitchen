@@ -10,3 +10,10 @@
 ⚠️ RISK — no staff login; anyone with the device can cancel orders or erase data (stretch goal: PIN roles)
 ⚠️ RISK — localStorage is per browser/device; owner must export backups
 ⚠️ SKIPPED — npm audit: no dependencies
+
+## Pass 2 — fix-1 live sync (2026-11-16)
+✅ Shared data access rules: menu/profile (`shared/*`) writable by owner/editors only — verified a Contributor-level write is refused
+✅ Order writers need Contributor access; viewers are read-only (UI shows a view-only banner and blocks actions)
+✅ Data from other devices is escaped on render like all other input
+⚠️ RISK — any Contributor can cancel or settle any bill (no role split yet; PIN roles remain the next step)
+⚠️ RISK — two devices settling the same bill in the same second: last write wins (rare)
