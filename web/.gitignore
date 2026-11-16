@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env
+.env.local
+.pglite/
+src/generated/
+public/staff.html
+next-env.d.ts
+*.tsbuildinfo
+.vercel

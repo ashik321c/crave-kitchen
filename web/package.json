@@ -1,0 +1,41 @@
+{
+  "name": "crev-kitchen-web",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/sync-ui.mjs && prisma generate && next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "sync-ui": "node scripts/sync-ui.mjs",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "vercel-build": "node scripts/sync-ui.mjs && prisma generate && prisma migrate deploy && prisma db seed && next build"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bcryptjs": "3.0.3",
+    "next": "16.4.6",
+    "pg": "8.16.3",
+    "qrcode": "1.5.4",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
+    "@electric-sql/pglite-socket": "0.2.19",
+    "@tailwindcss/postcss": "4.1.16",
+    "@types/node": "22.18.0",
+    "@types/pg": "8.15.5",
+    "@types/qrcode": "1.5.5",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "dotenv": "17.2.3",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.1.16",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

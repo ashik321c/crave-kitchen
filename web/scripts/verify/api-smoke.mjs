@@ -1,0 +1,116 @@
+// End-to-end API test for CREV KITCHEN (run against a TEST database only).
+// Usage: BASE=http://localhost:4180 OWNER_PIN=xxxx node scripts/verify/api-smoke.mjs
+import 'dotenv/config';
+import pg from 'pg';
+
+const BASE = process.env.BASE || 'http://localhost:4180';
+const PIN = process.env.OWNER_PIN;
+let pass = 0, fail = 0;
+const ok = (c, m, extra = '') => { if (c) { pass++; console.log('PASS', m); } else { fail++; console.log('FAIL', m, extra); } };
+
+function client() {
+  let cookie = '';
+  return async (method, path, body) => {
+    const r = await fetch(BASE + path, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(cookie ? { cookie } : {}), origin: BASE }, body: body ? JSON.stringify(body) : undefined, redirect: 'manual' });
+    const sc = r.headers.get('set-cookie'); if (sc && sc.startsWith('ck_session=')) cookie = sc.split(';')[0];
+    let j = {}; try { j = await r.json(); } catch {}
+    return { s: r.status, j };
+  };
+}
+
+const owner = client(), waiter = client(), kitchen = client(), cashier = client(), anon = client();
+const staffList = (await anon('GET', '/api/auth/staff')).j.staff;
+const ownerId = staffList.find((x) => x.role === 'manager').id;
+
+ok((await anon('GET', '/api/state')).s === 401, 'state requires login');
+ok((await owner('POST', '/api/auth/login', { staffId: ownerId, pin: '000000' === PIN ? '111111' : '000000' })).s === 401, 'wrong PIN refused');
+ok((await owner('POST', '/api/auth/login', { staffId: ownerId, pin: PIN })).s === 200, 'owner login');
+
+// staff accounts
+const mk = async (name, role, pin) => (await owner('POST', '/api/staff', { name, role, pin })).j.staff;
+const w = await mk('Test Waiter', 'waiter', '4321'), k = await mk('Test Kitchen', 'kitchen', '5432'), c = await mk('Test Cashier', 'cashier', '6543');
+ok(w && k && c, 'manager creates staff');
+ok((await waiter('POST', '/api/auth/login', { staffId: w.id, pin: '4321' })).s === 200, 'waiter login');
+ok((await kitchen('POST', '/api/auth/login', { staffId: k.id, pin: '5432' })).s === 200, 'kitchen login');
+ok((await cashier('POST', '/api/auth/login', { staffId: c.id, pin: '6543' })).s === 200, 'cashier login');
+ok((await waiter('POST', '/api/staff', { name: 'x', role: 'manager', pin: '1111' })).s === 403, 'waiter cannot create staff');
+
+// waiter order
+let r = await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A1', items: [{ mid: 'm14', qty: 1, note: 'less spicy' }, { mid: 'm19', qty: 2 }] });
+ok(r.s === 201 && r.j.order.no >= 1 && r.j.order.total === 480 + 24, 'waiter places order, server prices (₹504)', JSON.stringify(r.j).slice(0, 200));
+const o1 = r.j.order;
+ok((await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A1', items: [{ mid: 'm1', qty: 1 }] })).s === 409, 'second open bill on same table refused');
+ok((await waiter('POST', '/api/orders', { type: 'take', customer: 'X', items: [{ mid: 'm1', qty: 1 }], discType: 'pct', discVal: 10 })).s === 403, 'waiter cannot give discount');
+ok((await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A2', items: [{ mid: 'm17', qty: 1 }] })).s === 409, 'sold-out dish refused');
+ok((await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A2', items: [{ mid: 'm1', qty: 0 }] })).s === 400, 'invalid qty refused (zod)');
+
+// kitchen flow + permissions
+ok((await waiter('PATCH', '/api/orders/' + o1.id, { op: 'ks', ks: 'preparing' })).s === 403, 'waiter cannot start preparing');
+ok((await kitchen('PATCH', '/api/orders/' + o1.id, { op: 'done', index: 0, done: true })).s === 200, 'kitchen ticks a dish');
+ok((await kitchen('PATCH', '/api/orders/' + o1.id, { op: 'ks', ks: 'preparing' })).s === 200, 'kitchen → preparing');
+ok((await kitchen('PATCH', '/api/orders/' + o1.id, { op: 'ks', ks: 'preparing' })).s === 409, 'stale bump refused');
+ok((await kitchen('PATCH', '/api/orders/' + o1.id, { op: 'ks', ks: 'ready' })).s === 200, 'kitchen → ready');
+ok((await waiter('PATCH', '/api/orders/' + o1.id, { op: 'ks', ks: 'served' })).s === 200, 'waiter marks served');
+ok((await waiter('PATCH', '/api/orders/' + o1.id, { op: 'settle', method: 'Cash' })).s === 403, 'waiter cannot settle');
+ok((await kitchen('PATCH', '/api/orders/' + o1.id, { op: 'cancel' })).s === 403, 'kitchen cannot cancel');
+
+// add items
+r = await waiter('POST', '/api/orders/' + o1.id + '/items', { items: [{ mid: 'm42', qty: 1 }] });
+ok(r.s === 200 && r.j.order.ks === 'new' && r.j.order.total === 550 + 28 && r.j.order.kotNo > o1.kotNo, 'add items → new KOT, total ₹578');
+
+// customer QR flow
+const db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect();
+const tok = (await db.query(`select token from "DiningTable" where id='A1'`)).rows[0].token;
+const tok3 = (await db.query(`select token from "DiningTable" where id='A3'`)).rows[0].token;
+ok((await anon('GET', '/api/public/table/' + tok)).j.table?.name === 'A1', 'customer opens table menu');
+ok((await anon('GET', '/api/public/table/notavalidtoken1')).s === 404, 'bad QR token refused');
+r = await anon('POST', '/api/public/order', { token: tok, items: [{ mid: 'm36', qty: 2, note: 'warm' }], name: 'Riya' });
+ok(r.s === 201 && r.j.status === 'pending', 'customer order is pending', JSON.stringify(r.j));
+const ref1 = r.j.ref;
+ok((await anon('POST', '/api/public/order', { token: tok, items: [{ mid: 'm36', qty: 1 }] })).s === 429, 'table flood limited');
+ok((await anon('POST', '/api/orders/' + ref1 + '/review', { decision: 'accept' })).s === 401, 'customer cannot accept own order');
+let st = (await waiter('GET', '/api/state?since=0')).j;
+ok(st.pending.some((p) => p.id === ref1), 'staff sees pending QR order');
+r = await waiter('POST', '/api/orders/' + ref1 + '/review', { decision: 'accept' });
+ok(r.s === 200 && r.j.order.id === o1.id && r.j.order.items.length === 4, 'accept merges into table A1 open bill');
+ok((await waiter('POST', '/api/orders/' + ref1 + '/review', { decision: 'accept' })).s === 409, 'double accept refused');
+let ps = (await anon('GET', `/api/public/orders?token=${tok}&ids=${ref1}`)).j.orders[0];
+ok(ps && ps.merged && ps.status === 'running', 'customer sees status of merged order');
+ok((await anon('GET', `/api/public/orders?token=${tok3}&ids=${ref1}`)).j.orders.length === 0, 'other table cannot read this order');
+r = await anon('POST', '/api/public/order', { token: tok3, items: [{ mid: 'm1', qty: 1 }] });
+const ref3 = r.j.ref;
+r = await cashier('POST', '/api/orders/' + ref3 + '/review', { decision: 'accept' });
+ok(r.s === 200 && r.j.order.no && r.j.order.tableId === 'A3', 'accept opens new bill for empty table');
+
+// concurrency: 8 parallel takeaway orders get unique bill numbers
+const res = await Promise.all(Array.from({ length: 8 }, (_, i) => cashier('POST', '/api/orders', { type: 'take', customer: 'C' + i, items: [{ mid: 'm41', qty: 1 }] })));
+const nos = res.map((x) => x.j.order?.no);
+ok(res.every((x) => x.s === 201) && new Set(nos).size === 8, 'parallel orders → unique bill numbers', nos.join(','));
+// concurrency: two waiters seat the same free table at once
+const race = await Promise.all([waiter('POST', '/api/orders', { type: 'dine', tableId: 'B4', items: [{ mid: 'm1', qty: 1 }] }), cashier('POST', '/api/orders', { type: 'dine', tableId: 'B4', items: [{ mid: 'm2', qty: 1 }] })]);
+ok(race.filter((x) => x.s === 201).length === 1 && race.some((x) => x.s === 409), 'same table race → only one bill', race.map((x) => x.s).join(','));
+
+// settle + double settle
+ok((await cashier('PATCH', '/api/orders/' + o1.id, { op: 'settle', method: 'UPI' })).s === 200, 'cashier settles');
+ok((await cashier('PATCH', '/api/orders/' + o1.id, { op: 'settle', method: 'UPI' })).s === 409, 'double settle refused');
+ok((await owner('PATCH', '/api/orders/' + o1.id, { op: 'cancel' })).s === 409, 'paid bill cannot be cancelled');
+
+// integrity in DB
+const bad = (await db.query(`select o.no from "Order" o join (select "orderId", sum(price*qty) s from "OrderItem" group by "orderId") i on i."orderId"=o.id where o.status in ('running','paid','cancelled') and (i.s<>o.sub or o.tax<>round((o.sub-o.disc)*o."gstBp"/10000.0) or o.total<>o.sub-o.disc+o.tax)`)).rows;
+ok(bad.length === 0, 'DB integrity: every bill subtotal/tax/total correct', JSON.stringify(bad));
+const dup = (await db.query(`select no from "Order" where no is not null group by no having count(*)>1`)).rows;
+ok(dup.length === 0, 'DB integrity: bill numbers unique');
+const audits = (await db.query(`select count(*)::int n from "AuditLog"`)).rows[0].n;
+ok(audits > 10, 'audit trail written (' + audits + ' rows)');
+
+// security headers + login lockout
+const h = await fetch(BASE + '/staff');
+ok(h.headers.get('x-frame-options') === 'DENY' && (h.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'"), 'security headers present');
+ok((await fetch(BASE + '/api/orders', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'application/json' }, body: '{}' })).status === 403, 'cross-site POST blocked');
+const lw = client();
+for (let i = 0; i < 5; i++) await lw('POST', '/api/auth/login', { staffId: k.id, pin: '0000' });
+ok((await lw('POST', '/api/auth/login', { staffId: k.id, pin: '5432' })).s === 429, 'account locks after 5 wrong PINs');
+
+await db.end();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

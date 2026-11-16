@@ -1,0 +1,137 @@
+// CREV KITCHEN — ERP-20261116-7IBG. Money is whole rupees (Int). Posted bills are never deleted
+// (cancel = status change); only the manager "erase sales data" action removes orders.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Setting {
+  id              Int      @id @default(1)
+  name            String
+  address         String   @default("")
+  phone           String   @default("")
+  gstin           String   @default("")
+  gstBp           Int      @default(500) // GST in basis points: 500 = 5%
+  currency        String   @default("₹")
+  requireApproval Boolean  @default(true) // customer QR orders wait for staff Accept
+  epoch           Int      @default(0) // bumped when sales data is erased, forces clients to reload
+  updatedAt       DateTime @updatedAt
+}
+
+model MenuItem {
+  id        String   @id
+  name      String
+  price     Int
+  cat       String
+  veg       Boolean
+  avail     Boolean  @default(true)
+  sort      Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model DiningTable {
+  id        String   @id
+  name      String
+  zone      String
+  seats     Int
+  token     String   @unique // secret part of the table QR link
+  sort      Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model Staff {
+  id          String    @id @default(cuid())
+  name        String
+  role        String // waiter | kitchen | cashier | manager
+  pinHash     String
+  active      Boolean   @default(true)
+  failed      Int       @default(0)
+  lockedUntil DateTime?
+  createdAt   DateTime  @default(now())
+  sessions    Session[]
+}
+
+model Session {
+  id        String   @id // sha256 of the cookie token
+  staffId   String
+  staff     Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([staffId])
+}
+
+model Counter {
+  id    String @id
+  order Int    @default(0)
+  kot   Int    @default(0)
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  no          Int?        @unique // bill number, allocated when the order reaches the kitchen
+  kotNo       Int?
+  type        String // dine | take | del
+  tableId     String?
+  customer    String      @default("")
+  phone       String      @default("")
+  status      String // pending | running | paid | cancelled | rejected | merged
+  ks          String      @default("new") // new | preparing | ready | served
+  source      String      @default("staff") // staff | qr
+  createdAt   DateTime    @default(now())
+  paidAt      DateTime?
+  cancelledAt DateTime?
+  method      String?
+  sub         Int
+  disc        Int         @default(0)
+  discLabel   String      @default("")
+  tax         Int
+  total       Int
+  gstBp       Int
+  byId        String?
+  byName      String      @default("")
+  mergedInto  String?
+  updatedAt   DateTime    @updatedAt
+  items       OrderItem[]
+
+  @@index([updatedAt])
+  @@index([status])
+  @@index([createdAt])
+  @@index([tableId, status])
+}
+
+model OrderItem {
+  id      String  @id @default(cuid())
+  orderId String
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  pos     Int
+  mid     String
+  name    String
+  price   Int
+  cat     String
+  veg     Boolean
+  qty     Int
+  note    String  @default("")
+  done    Boolean @default(false)
+  kot     Int?
+
+  @@index([orderId])
+}
+
+model AuditLog {
+  id      Int      @id @default(autoincrement())
+  at      DateTime @default(now())
+  actor   String
+  staffId String?
+  action  String
+  entity  String
+  ref     String   @default("")
+  before  Json?
+  after   Json?
+
+  @@index([at])
+}

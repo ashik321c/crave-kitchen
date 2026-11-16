@@ -17,3 +17,17 @@
 ✅ Data from other devices is escaped on render like all other input
 ⚠️ RISK — any Contributor can cancel or settle any bill (no role split yet; PIN roles remain the next step)
 ⚠️ RISK — two devices settling the same bill in the same second: last write wins (rare)
+
+## Pass 3 — v2 online (2026-11-16)
+✅ RBAC in one policy layer (web/src/lib/policy.ts), enforced in every API route; default deny
+✅ Input validation with zod on every write route; 64 KB body cap; JSON-only
+✅ PINs hashed with bcrypt; httpOnly SameSite=Lax session cookie (Secure in production); sessions hashed in DB; 14 h expiry
+✅ Lockout after 5 wrong PINs (5 min) + per-IP login rate limit
+✅ Cross-site POST blocked by Origin check (tested)
+✅ Customer endpoints: secret 12-char table token, per-IP and per-table rate limits, max 5 pending per table, prices from DB only, no bills/staff data exposed
+✅ Injection: Prisma parameterised queries only
+✅ Headers: CSP (frame-ancestors none), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy
+✅ No secrets in repo: .env gitignored, .env.example only
+⚠️ CSP allows 'unsafe-inline' scripts for the staff app (single-file design); all user text is escaped
+⚠️ Rate limiter is in-memory per server instance
+🔧 npm audit: zod 4.3.5 had a high-severity memory issue → upgraded to 4.6.7; 0 vulnerabilities remain

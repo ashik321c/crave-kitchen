@@ -16,3 +16,7 @@
 [ERP-20261116-7IBG | 07:40 | AGENT-2 | PHASE-5 | INFO] Owner request: waiter ordering page whose orders reach the kitchen on other devices — classified STRUCTURAL (data layer); owner said "yes" to the proposed approach
 [ERP-20261116-7IBG | 07:47 | AGENT-4 | PHASE-6 | INFO] Two-device harness (scripts/test/harness.html): waiter→kitchen sync, ready alert, add items (K0002), concurrent orders numbered 2 and 3 uniquely, verify 7/7
 [ERP-20261116-7IBG | 07:52 | AGENT-2 | PHASE-6 | INFO] Published v2 with db + user capabilities; seeded shared/config, live/stock, counters/main; rules checked: view reads menu, interact cannot write config
+[ERP-20261116-7IBG | 08:05 | AGENT-2 | PHASE-3 | INFO] PLAN-v2 APPROVED by owner (Gate 3) — building hosted version in web/
+[ERP-20261116-7IBG | 08:50 | AGENT-3B | PHASE-4 | WARN] Prisma `migrate diff` needs DATABASE_URL — started local PGlite test DB on :5544
+[ERP-20261116-7IBG | 09:20 | AGENT-4 | PHASE-6 | INFO] api-smoke 44/44 PASS; browser QR flow PASS
+[ERP-20261116-7IBG | 09:25 | AGENT-5 | PHASE-7 | INFO] Senior review v2 APPROVED

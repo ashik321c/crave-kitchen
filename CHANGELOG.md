@@ -16,3 +16,11 @@
 - Each order records who took it and an action history (activity log shows staff names)
 - Access: staff with Contributor access take orders and mark dishes sold out; only owner/editors change prices, profile and erase data
 - Offline file unchanged in behaviour (this device only)
+
+## M2–M5 — Online version with customer QR self-order (2026-11-16)
+- Next.js 16 + Prisma 7 + PostgreSQL app in `web/`
+- Customer page `/t/<table-code>`: menu, notes, order, live status; orders need staff Accept (switchable)
+- Staff PIN login with roles (waiter, kitchen, cashier, manager); role-filtered screens
+- Accepting a QR order joins the table's open bill (new KOT) or opens a new bill
+- Printable QR code sheet `/qr`; staff management in Settings
+- 44-check API test suite; Output Review PASS WITH NOTES; Senior Review APPROVED
