@@ -20,3 +20,11 @@
 [ERP-20261116-7IBG | 08:50 | AGENT-3B | PHASE-4 | WARN] Prisma `migrate diff` needs DATABASE_URL — started local PGlite test DB on :5544
 [ERP-20261116-7IBG | 09:20 | AGENT-4 | PHASE-6 | INFO] api-smoke 44/44 PASS; browser QR flow PASS
 [ERP-20261116-7IBG | 09:25 | AGENT-5 | PHASE-7 | INFO] Senior review v2 APPROVED
+
+## 2026-11-18 · M-final deploy (owner approved "YES, deploy")
+- Vercel project `crev-kitchen` (team ashyyyy); Neon Postgres `crev-kitchen-db`, region sin1 (owner accepted Neon terms in browser); functions region sin1.
+- Env: Neon vars (auto), OWNER_PIN (sensitive, production), DB_POOL_MAX=3, APP_URL. Owner PIN kept in local gitignored OWNER-PIN.txt, never printed.
+- Build fixes: sync-ui falls back to pre-synced public/staff.html when deploying web/ alone; migrations use DATABASE_URL_UNPOOLED; `.vercelignore`; `vercel.json` framework=nextjs (first deploy 404'd as preset "Other").
+- Build log: migration 0001_init applied; seeded 48 dishes, 14 tables, Owner account.
+- Live checks 8/8 PASS: owner login, state, QR sheet, customer menu via QR, customer order pending → seen by staff → rejected (no bill number used), anonymous blocked; security headers present.
+- Live URL: https://crev-kitchen.vercel.app

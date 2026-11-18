@@ -8,3 +8,4 @@ public/staff.html
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+.env*

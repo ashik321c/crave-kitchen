@@ -24,3 +24,6 @@
 - Accepting a QR order joins the table's open bill (new KOT) or opens a new bill
 - Printable QR code sheet `/qr`; staff management in Settings
 - 44-check API test suite; Output Review PASS WITH NOTES; Senior Review APPROVED
+
+## M-final · 2026-11-18
+- Online at https://crev-kitchen.vercel.app (staff: /staff, QR cards: /qr, customers: /t/<table-code>).
