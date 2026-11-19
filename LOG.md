@@ -28,3 +28,7 @@
 - Build log: migration 0001_init applied; seeded 48 dishes, 14 tables, Owner account.
 - Live checks 8/8 PASS: owner login, state, QR sheet, customer menu via QR, customer order pending → seen by staff → rejected (no bill number used), anonymous blocked; security headers present.
 - Live URL: https://crev-kitchen.vercel.app
+
+## 2026-11-20 · fix-3: staff login on desktop
+- Login box was squeezed into the hidden sidebar column on wide screens; login-mode now uses one column (centered).
+- Keyboard PIN entry on login (0–9, Backspace, Enter). Verified live: 1400px window, box centered, keys fill dots.

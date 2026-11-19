@@ -358,6 +358,7 @@ tr.best td{background:var(--accent-soft)}
 
 /* server mode: login + customer QR orders */
 body.login-mode .side,body.login-mode .topbar,body.login-mode #banner{display:none}
+body.login-mode .shell{grid-template-columns:minmax(0,1fr)}
 .login{min-height:calc(100vh - 80px);display:grid;place-items:center}
 .login .box{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:16px}
 .login .who{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
@@ -1366,6 +1367,7 @@ var IN={
 };
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el)return;var f=A[el.dataset.act];if(f)f(el,e)});
 document.addEventListener('keydown',function(e){
+  if(document.body.classList.contains('login-mode')&&LOGIN.pick&&!ui.modal&&!(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))){if(/^[0-9]$/.test(e.key)){if(LOGIN.pin.length<6){LOGIN.pin+=e.key;render()}e.preventDefault();return}if(e.key==='Backspace'){LOGIN.pin=LOGIN.pin.slice(0,-1);render();e.preventDefault();return}if(e.key==='Enter'){e.preventDefault();doLogin();return}}
   if(e.key==='Escape'&&ui.modal){if(confirmResolve){var r=confirmResolve;confirmResolve=null;closeModal();r(false)}else closeModal()}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('li[data-act]')){e.preventDefault();A[e.target.dataset.act](e.target,e)}
 });
