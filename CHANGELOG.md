@@ -31,3 +31,9 @@
 ## 2026-11-20 · Public menu page
 - New view-only menu at /menu (search, categories, veg-only filter, sold-out shown, GST note). Sends only dish name, price, category, veg, availability.
 - QR sheet (/qr) now has a "Our menu" QR card with the shareable link.
+
+## v3 · 2026-11-20
+- Food photos on customer and staff screens; owner can upload/remove photos (Settings → Menu → Photo).
+- Sizes: Quarter / Half / Full (mandi, grills) and Small / Medium / Large (drinks); size shown on bills, KOT and kitchen screen.
+- Takeaway ordering from the menu link / door QR (name + mobile, staff accept, status for the customer).
+- Menu replaced with an Arabian / Kuzhimandi-style menu (46 dishes, 9 categories). Photo credits at /credits.

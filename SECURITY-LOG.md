@@ -31,3 +31,10 @@
 ⚠️ CSP allows 'unsafe-inline' scripts for the staff app (single-file design); all user text is escaped
 ⚠️ Rate limiter is in-memory per server instance
 🔧 npm audit: zod 4.3.5 had a high-severity memory issue → upgraded to 4.6.7; 0 vulnerabilities remain
+
+## 2026-11-20 · v3 security pass (photos, sizes, takeaway)
+- New public endpoints: GET /api/public/menu (menu only), POST/GET /api/public/takeaway. Zod-validated; rate-limited per IP and per phone; DB caps on waiting orders; staff approval always on.
+- Takeaway status key: 18 random bytes (base64url) returned once to the customer's phone; DB stores sha256 only; constant-time compare; excluded from `toClient`.
+- Photo upload: manager-only (`config.write`), body cap 600 KB on that route only, decoded cap 400 KB, magic-byte type check, SVG/other types refused, served from /api/photo/[id] with nosniff and immutable cache. CSP img-src now allows blob: (local preview only).
+- Staff app: photo URLs pass a strict path allow-list (`safePhoto`) before rendering; imported backups validate size names against the six allowed values.
+- Demo photos: Wikimedia Commons, CC0 / CC BY / CC BY-SA; attribution at /credits; resized/re-encoded locally with sips.

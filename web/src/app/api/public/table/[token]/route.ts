@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { handle, json, HttpError, clientIp } from '@/lib/http';
 import { rateLimit } from '@/lib/rate';
+import { menuOut } from '@/lib/menu';
 export const dynamic = 'force-dynamic';
 
 /** Public: what a customer needs to order at this table. No prices other than menu prices, no bills, no staff data. */
@@ -14,6 +15,6 @@ export const GET = handle(async (req, ctx) => {
   return json({
     restaurant: s?.name || 'CREV KITCHEN', currency: s?.currency || '₹', gstRate: (s?.gstBp ?? 500) / 100, requireApproval: s?.requireApproval ?? true,
     table: { name: t.name, zone: t.zone },
-    menu: menu.map((m) => ({ id: m.id, name: m.name, price: m.price, cat: m.cat, veg: m.veg, avail: m.avail })),
+    menu: menu.map(menuOut),
   });
 });

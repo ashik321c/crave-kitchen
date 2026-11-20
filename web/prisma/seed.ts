@@ -4,26 +4,19 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import fs from 'node:fs';
+import path from 'node:path';
+import { MENU } from './demo';
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL!, max: 1 }) });
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: (process.env.SUPABASE_DIRECT_URL || process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL)!, max: 1 }) });
 
-const MENU: [string, number, string, boolean, boolean?][] = [
-  ['Paneer Tikka', 260, 'Starters', true], ['Hara Bhara Kebab', 210, 'Starters', true], ['Masala Papad', 70, 'Starters', true], ['Crispy Corn', 190, 'Starters', true],
-  ['Chicken Tikka', 320, 'Starters', false], ['Tandoori Chicken (Half)', 340, 'Starters', false], ['Fish Amritsari', 360, 'Starters', false], ['Chicken 65', 290, 'Starters', false],
-  ['Paneer Butter Masala', 290, 'Main Course', true], ['Dal Makhani', 240, 'Main Course', true], ['Kadai Paneer', 280, 'Main Course', true], ['Malai Kofta', 270, 'Main Course', true], ['Chana Masala', 210, 'Main Course', true],
-  ['Butter Chicken', 360, 'Main Course', false], ['Chicken Chettinad', 340, 'Main Course', false], ['Mutton Rogan Josh', 420, 'Main Course', false], ['Prawn Malabar Curry', 440, 'Main Course', false, false],
-  ['Tandoori Roti', 30, 'Breads', true], ['Butter Naan', 60, 'Breads', true], ['Garlic Naan', 70, 'Breads', true], ['Laccha Paratha', 65, 'Breads', true], ['Missi Roti', 50, 'Breads', true], ['Cheese Naan', 110, 'Breads', true],
-  ['Steamed Rice', 120, 'Rice & Biryani', true], ['Jeera Rice', 150, 'Rice & Biryani', true], ['Veg Dum Biryani', 260, 'Rice & Biryani', true], ['Chicken Dum Biryani', 320, 'Rice & Biryani', false], ['Mutton Biryani', 390, 'Rice & Biryani', false], ['Egg Biryani', 260, 'Rice & Biryani', false],
-  ['Veg Hakka Noodles', 210, 'Chinese', true], ['Chilli Paneer', 250, 'Chinese', true], ['Veg Manchurian', 220, 'Chinese', true], ['Chicken Fried Rice', 250, 'Chinese', false], ['Chilli Chicken', 290, 'Chinese', false], ['Chicken Schezwan Noodles', 260, 'Chinese', false],
-  ['Gulab Jamun (2 pc)', 90, 'Desserts', true], ['Rasmalai', 120, 'Desserts', true], ['Gajar Halwa', 140, 'Desserts', true], ['Kulfi Falooda', 160, 'Desserts', true], ['Brownie with Ice Cream', 190, 'Desserts', true],
-  ['Masala Chai', 50, 'Beverages', true], ['Filter Coffee', 70, 'Beverages', true], ['Sweet Lassi', 90, 'Beverages', true], ['Mango Lassi', 110, 'Beverages', true], ['Fresh Lime Soda', 80, 'Beverages', true], ['Cold Coffee', 140, 'Beverages', true], ['Mineral Water', 30, 'Beverages', true], ['Soft Drink', 60, 'Beverages', true],
-];
 
 async function main() {
   await db.setting.upsert({ where: { id: 1 }, update: {}, create: { id: 1, name: 'CREV KITCHEN' } });
   await db.counter.upsert({ where: { id: 'main' }, update: {}, create: { id: 'main' } });
   if ((await db.menuItem.count()) === 0) {
-    await db.menuItem.createMany({ data: MENU.map(([name, price, cat, veg, avail], i) => ({ id: 'm' + (i + 1), name, price, cat, veg, avail: avail !== false, sort: i })) });
+    const photo = (id: string) => (fs.existsSync(path.join(process.cwd(), 'public/dishes', id + '.jpg')) ? `/dishes/${id}.jpg` : '');
+    await db.menuItem.createMany({ data: MENU.map((d, i) => ({ id: d.id, name: d.name, price: d.price, cat: d.cat, veg: d.veg, avail: d.avail !== false, sort: i, photo: photo(d.id), sizes: d.sizes ?? undefined })) });
     console.log('Seeded', MENU.length, 'dishes');
   }
   if ((await db.diningTable.count()) === 0) {

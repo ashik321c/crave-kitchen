@@ -36,13 +36,13 @@ ok((await cashier('POST', '/api/auth/login', { staffId: c.id, pin: '6543' })).s 
 ok((await waiter('POST', '/api/staff', { name: 'x', role: 'manager', pin: '1111' })).s === 403, 'waiter cannot create staff');
 
 // waiter order
-let r = await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A1', items: [{ mid: 'm14', qty: 1, note: 'less spicy' }, { mid: 'm19', qty: 2 }] });
-ok(r.s === 201 && r.j.order.no >= 1 && r.j.order.total === 480 + 24, 'waiter places order, server prices (₹504)', JSON.stringify(r.j).slice(0, 200));
+let r = await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A1', items: [{ mid: 'm117', qty: 1, note: 'less spicy' }, { mid: 'm119', qty: 2 }] });
+ok(r.s === 201 && r.j.order.no >= 1 && r.j.order.total === 460 + 23, 'waiter places order, server prices (₹483)', JSON.stringify(r.j).slice(0, 200));
 const o1 = r.j.order;
-ok((await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A1', items: [{ mid: 'm1', qty: 1 }] })).s === 409, 'second open bill on same table refused');
-ok((await waiter('POST', '/api/orders', { type: 'take', customer: 'X', items: [{ mid: 'm1', qty: 1 }], discType: 'pct', discVal: 10 })).s === 403, 'waiter cannot give discount');
-ok((await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A2', items: [{ mid: 'm17', qty: 1 }] })).s === 409, 'sold-out dish refused');
-ok((await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A2', items: [{ mid: 'm1', qty: 0 }] })).s === 400, 'invalid qty refused (zod)');
+ok((await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A1', items: [{ mid: 'm120', qty: 1 }] })).s === 409, 'second open bill on same table refused');
+ok((await waiter('POST', '/api/orders', { type: 'take', customer: 'X', items: [{ mid: 'm120', qty: 1 }], discType: 'pct', discVal: 10 })).s === 403, 'waiter cannot give discount');
+ok((await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A2', items: [{ mid: 'm109', qty: 1 }] })).s === 409, 'sold-out dish refused');
+ok((await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A2', items: [{ mid: 'm120', qty: 0 }] })).s === 400, 'invalid qty refused (zod)');
 
 // kitchen flow + permissions
 ok((await waiter('PATCH', '/api/orders/' + o1.id, { op: 'ks', ks: 'preparing' })).s === 403, 'waiter cannot start preparing');
@@ -55,8 +55,8 @@ ok((await waiter('PATCH', '/api/orders/' + o1.id, { op: 'settle', method: 'Cash'
 ok((await kitchen('PATCH', '/api/orders/' + o1.id, { op: 'cancel' })).s === 403, 'kitchen cannot cancel');
 
 // add items
-r = await waiter('POST', '/api/orders/' + o1.id + '/items', { items: [{ mid: 'm42', qty: 1 }] });
-ok(r.s === 200 && r.j.order.ks === 'new' && r.j.order.total === 550 + 28 && r.j.order.kotNo > o1.kotNo, 'add items → new KOT, total ₹578');
+r = await waiter('POST', '/api/orders/' + o1.id + '/items', { items: [{ mid: 'm143', qty: 1 }] });
+ok(r.s === 200 && r.j.order.ks === 'new' && r.j.order.total === 490 + 25 && r.j.order.kotNo > o1.kotNo, 'add items → new KOT, total ₹515');
 
 // customer QR flow
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL }); await db.connect();
@@ -64,10 +64,10 @@ const tok = (await db.query(`select token from "DiningTable" where id='A1'`)).ro
 const tok3 = (await db.query(`select token from "DiningTable" where id='A3'`)).rows[0].token;
 ok((await anon('GET', '/api/public/table/' + tok)).j.table?.name === 'A1', 'customer opens table menu');
 ok((await anon('GET', '/api/public/table/notavalidtoken1')).s === 404, 'bad QR token refused');
-r = await anon('POST', '/api/public/order', { token: tok, items: [{ mid: 'm36', qty: 2, note: 'warm' }], name: 'Riya' });
+r = await anon('POST', '/api/public/order', { token: tok, items: [{ mid: 'm131', qty: 2, note: 'warm' }], name: 'Riya' });
 ok(r.s === 201 && r.j.status === 'pending', 'customer order is pending', JSON.stringify(r.j));
 const ref1 = r.j.ref;
-ok((await anon('POST', '/api/public/order', { token: tok, items: [{ mid: 'm36', qty: 1 }] })).s === 429, 'table flood limited');
+ok((await anon('POST', '/api/public/order', { token: tok, items: [{ mid: 'm131', qty: 1 }] })).s === 429, 'table flood limited');
 ok((await anon('POST', '/api/orders/' + ref1 + '/review', { decision: 'accept' })).s === 401, 'customer cannot accept own order');
 let st = (await waiter('GET', '/api/state?since=0')).j;
 ok(st.pending.some((p) => p.id === ref1), 'staff sees pending QR order');
@@ -77,17 +77,17 @@ ok((await waiter('POST', '/api/orders/' + ref1 + '/review', { decision: 'accept'
 let ps = (await anon('GET', `/api/public/orders?token=${tok}&ids=${ref1}`)).j.orders[0];
 ok(ps && ps.merged && ps.status === 'running', 'customer sees status of merged order');
 ok((await anon('GET', `/api/public/orders?token=${tok3}&ids=${ref1}`)).j.orders.length === 0, 'other table cannot read this order');
-r = await anon('POST', '/api/public/order', { token: tok3, items: [{ mid: 'm1', qty: 1 }] });
+r = await anon('POST', '/api/public/order', { token: tok3, items: [{ mid: 'm120', qty: 1 }] });
 const ref3 = r.j.ref;
 r = await cashier('POST', '/api/orders/' + ref3 + '/review', { decision: 'accept' });
 ok(r.s === 200 && r.j.order.no && r.j.order.tableId === 'A3', 'accept opens new bill for empty table');
 
 // concurrency: 8 parallel takeaway orders get unique bill numbers
-const res = await Promise.all(Array.from({ length: 8 }, (_, i) => cashier('POST', '/api/orders', { type: 'take', customer: 'C' + i, items: [{ mid: 'm41', qty: 1 }] })));
+const res = await Promise.all(Array.from({ length: 8 }, (_, i) => cashier('POST', '/api/orders', { type: 'take', customer: 'C' + i, items: [{ mid: 'm140', size: 'Small', qty: 1 }] })));
 const nos = res.map((x) => x.j.order?.no);
 ok(res.every((x) => x.s === 201) && new Set(nos).size === 8, 'parallel orders → unique bill numbers', nos.join(','));
 // concurrency: two waiters seat the same free table at once
-const race = await Promise.all([waiter('POST', '/api/orders', { type: 'dine', tableId: 'B4', items: [{ mid: 'm1', qty: 1 }] }), cashier('POST', '/api/orders', { type: 'dine', tableId: 'B4', items: [{ mid: 'm2', qty: 1 }] })]);
+const race = await Promise.all([waiter('POST', '/api/orders', { type: 'dine', tableId: 'B4', items: [{ mid: 'm120', qty: 1 }] }), cashier('POST', '/api/orders', { type: 'dine', tableId: 'B4', items: [{ mid: 'm121', qty: 1 }] })]);
 ok(race.filter((x) => x.s === 201).length === 1 && race.some((x) => x.s === 409), 'same table race → only one bill', race.map((x) => x.s).join(','));
 
 // settle + double settle
@@ -102,6 +102,54 @@ const dup = (await db.query(`select no from "Order" where no is not null group b
 ok(dup.length === 0, 'DB integrity: bill numbers unique');
 const audits = (await db.query(`select count(*)::int n from "AuditLog"`)).rows[0].n;
 ok(audits > 10, 'audit trail written (' + audits + ' rows)');
+
+// sizes
+ok((await cashier('POST', '/api/orders', { type: 'take', customer: 'S', items: [{ mid: 'm136', qty: 1 }] })).s === 400, 'sized dish without size refused');
+ok((await cashier('POST', '/api/orders', { type: 'take', customer: 'S', items: [{ mid: 'm120', size: 'Large', qty: 1 }] })).s === 400, 'size on a one-price dish refused');
+r = await cashier('POST', '/api/orders', { type: 'take', customer: 'Size test', items: [{ mid: 'm136', size: 'Large', qty: 2 }, { mid: 'm136', size: 'Small', qty: 1 }] });
+ok(r.s === 201 && r.j.order.sub === 220 * 2 + 140 && r.j.order.items[0].size === 'Large', 'Avocado Shake Large ×2 + Small priced from sizes (₹580)', JSON.stringify(r.j).slice(0, 160));
+let menuNow = (await owner('GET', '/api/state?since=0')).j.config.menu;
+ok(menuNow.length === 46 && menuNow.find((m) => m.id === 'm101').sizes[0].n === 'Quarter' && menuNow.find((m) => m.id === 'm136').sizes.length === 3 && menuNow.find((m) => m.id === 'm120').photo === '/dishes/m120.jpg', 'menu carries sizes and demo photos');
+const cfg = { settings: { name: 'CREV KITCHEN', address: '', phone: '', gstin: '', gstRate: 5, currency: '₹', requireApproval: true }, menu: menuNow.map((m) => ({ id: m.id, name: m.name, price: m.price, cat: m.cat, veg: m.veg, sizes: m.sizes.length ? m.sizes : null })) };
+cfg.menu.find((m) => m.id === 'm113').sizes = [{ n: 'Half', p: 260 }, { n: 'Full', p: 480 }];
+ok((await waiter('PUT', '/api/config', cfg)).s === 403, 'waiter cannot change sizes');
+ok((await owner('PUT', '/api/config', cfg)).s === 200, 'owner sets Half/Full on Shish Tawook');
+menuNow = (await owner('GET', '/api/state?since=0')).j.config.menu;
+ok(JSON.stringify(menuNow.find((m) => m.id === 'm113').sizes) === '[{"n":"Half","p":260},{"n":"Full","p":480}]' && menuNow.find((m) => m.id === 'm113').price === 260, 'sizes saved, price = smallest size');
+const badCfg = cfg.menu.map((m) => (m.id === 'm113' ? { ...m, sizes: [{ n: 'Full', p: 1 }, { n: 'Full', p: 2 }] } : m));
+ok((await owner('PUT', '/api/config', { ...cfg, menu: badCfg })).s === 400, 'duplicate size names refused');
+const mixCfg = cfg.menu.map((m) => (m.id === 'm113' ? { ...m, sizes: [{ n: 'Half', p: 200 }, { n: 'Large', p: 300 }] } : m));
+ok((await owner('PUT', '/api/config', { ...cfg, menu: mixCfg })).s === 400, 'mixing Quarter/Half/Full with Small/Medium/Large refused');
+
+// takeaway from the public menu link
+ok((await anon('GET', '/api/public/menu')).j.menu?.length === 46, 'public menu loads (46 dishes)');
+ok((await anon('POST', '/api/public/takeaway', { items: [{ mid: 'm120', qty: 1 }], name: 'Asha', phone: '12345' })).s === 400, 'takeaway needs a valid mobile');
+r = await anon('POST', '/api/public/takeaway', { items: [{ mid: 'm101', size: 'Half', qty: 1, note: 'spicy' }, { mid: 'm120', qty: 2 }], name: 'Asha', phone: '+91 98765 43210' });
+ok(r.s === 201 && r.j.status === 'pending' && r.j.key, 'takeaway order is pending with a private key', JSON.stringify(r.j));
+const tk = r.j;
+ok((await anon('GET', `/api/public/takeaway?o=${tk.ref}.${'x'.repeat(24)}`)).j.orders.length === 0, 'wrong key cannot read the order');
+let ts = (await anon('GET', `/api/public/takeaway?o=${tk.ref}.${tk.key}`)).j.orders[0];
+ok(ts && ts.status === 'pending' && ts.items[0].includes('(Half)'), 'customer sees own takeaway status with size');
+st = (await cashier('GET', '/api/state?since=0')).j;
+const pend = st.pending.find((p) => p.id === tk.ref);
+ok(pend && pend.type === 'take' && pend.phone === '9876543210' && pend.customer === 'Asha', 'staff sees takeaway with name and phone');
+ok((await kitchen('POST', '/api/orders/' + tk.ref + '/review', { decision: 'accept' })).s === 403, 'kitchen cannot accept customer orders');
+r = await cashier('POST', '/api/orders/' + tk.ref + '/review', { decision: 'accept' });
+ok(r.s === 200 && r.j.order.type === 'take' && r.j.order.no && !r.j.order.tableId && r.j.order.total === 420 + 300 + 36, 'accept → takeaway bill with bill number', JSON.stringify(r.j).slice(0, 200));
+ts = (await anon('GET', `/api/public/takeaway?o=${tk.ref}.${tk.key}`)).j.orders[0];
+ok(ts.status === 'running' && ts.bill === r.j.order.no, 'customer sees confirmed with order number');
+ok(!JSON.stringify(st).includes('pickKey'), 'private key hash never sent to staff screens');
+
+// photos
+const jpg = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff, 0xd9]).toString('base64');
+ok((await waiter('POST', '/api/menu/m121/photo', { data: jpg })).s === 403, 'waiter cannot change photos');
+ok((await owner('POST', '/api/menu/m121/photo', { data: 'data:image/jpeg;base64,' + Buffer.from('<svg onload=alert(1)>').toString('base64') })).s === 400, 'fake image refused');
+ok((await owner('POST', '/api/menu/m121/photo', { data: 'data:image/svg+xml;base64,AAAA' })).s === 400, 'SVG refused');
+r = await owner('POST', '/api/menu/m121/photo', { data: jpg });
+ok(r.s === 200 && /^\/api\/photo\/m121\?v=\d+$/.test(r.j.photo), 'owner uploads a photo');
+const ph = await fetch(BASE + r.j.photo);
+ok(ph.status === 200 && ph.headers.get('content-type') === 'image/jpeg' && ph.headers.get('x-content-type-options') === 'nosniff', 'photo served as image/jpeg with nosniff');
+ok((await owner('DELETE', '/api/menu/m121/photo')).s === 200 && (await fetch(BASE + '/api/photo/m121')).status === 404, 'photo removed');
 
 // security headers + login lockout
 const h = await fetch(BASE + '/staff');

@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
 const note = z.string().max(80).optional().default('');
-export const lineSchema = z.object({ mid: z.string().min(1).max(40), qty: z.number().int().min(1).max(99), note });
+export const SIZE_NAMES = ['Quarter', 'Half', 'Full', 'Small', 'Medium', 'Large'] as const;
+const FAMILY: Record<string, number> = { Quarter: 0, Half: 0, Full: 0, Small: 1, Medium: 1, Large: 1 };
+const size = z.enum(['', ...SIZE_NAMES]).optional().default('');
+export const lineSchema = z.object({ mid: z.string().min(1).max(40), qty: z.number().int().min(1).max(99), note, size });
+const sizesSchema = z.array(z.object({ n: z.enum(SIZE_NAMES), p: z.number().int().min(1).max(100000) })).max(3)
+  .refine((a) => new Set(a.map((x) => x.n)).size === a.length, 'Each size can be used once')
+  .refine((a) => new Set(a.map((x) => FAMILY[x.n])).size <= 1, 'Use either Quarter/Half/Full or Small/Medium/Large, not both');
 export const linesSchema = z.array(lineSchema).min(1).max(40);
 
 export const createOrderSchema = z.object({
@@ -42,6 +48,7 @@ export const configSchema = z.object({
     price: z.number().int().min(1).max(100000),
     cat: z.string().min(1).max(30),
     veg: z.boolean(),
+    sizes: sizesSchema.optional().nullable(),
   })).max(500),
 });
 
@@ -49,4 +56,11 @@ export const availSchema = z.object({ avail: z.boolean() });
 export const staffCreateSchema = z.object({ name: z.string().trim().min(1).max(40), role: z.enum(['waiter', 'kitchen', 'cashier', 'manager']), pin: z.string().regex(/^\d{4,6}$/, '4–6 digits') });
 export const staffPatchSchema = z.object({ name: z.string().trim().min(1).max(40).optional(), role: z.enum(['waiter', 'kitchen', 'cashier', 'manager']).optional(), pin: z.string().regex(/^\d{4,6}$/).optional(), active: z.boolean().optional() });
 export const publicOrderSchema = z.object({ token: z.string().min(8).max(40), items: z.array(lineSchema.extend({ qty: z.number().int().min(1).max(20) })).min(1).max(30), name: z.string().max(40).optional().default('') });
+const phone10 = z.string().max(20).transform((v) => v.replace(/[\s-]/g, '').replace(/^(\+91|0)/, '')).refine((v) => /^[6-9]\d{9}$/.test(v), 'Enter a 10-digit mobile number');
+export const takeawaySchema = z.object({
+  items: z.array(lineSchema.extend({ qty: z.number().int().min(1).max(20) })).min(1).max(30),
+  name: z.string().trim().min(2, 'Enter your name').max(40),
+  phone: phone10,
+});
+export const photoSchema = z.object({ data: z.string().max(560_000) });
 export const eraseSchema = z.object({ confirm: z.literal('ERASE') });

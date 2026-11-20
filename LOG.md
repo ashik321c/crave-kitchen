@@ -36,3 +36,7 @@
 ## 2026-11-20 · Owner support + /menu
 - OWNER-PIN.txt PIN line found erased; on owner's explicit request Owner PIN reset to 0000 in prod DB (bcrypt hash, lockout cleared); login verified; stale file deleted. Owner advised to change it.
 - Added public /menu page + menu QR card on /qr. tsc OK; local check (48 dishes, veg filter 34 veg / 0 non-veg, no private fields); deployed; live /menu 200.
+
+## 2026-11-20 · M7–M10 (PLAN-v3)
+- Owner approved PLAN-v3; mid-build owner asked for (a) Supabase database (own account) and (b) Kuzhimandi-style menu with Quarter/Half/Full — both confirmed via questions.
+- Migrations 0002 (photos/sizes/takeaway, add-only) and 0003 (menu replacement). Tests 69/69; browser checks at 375 px; offline integrity 7/7.

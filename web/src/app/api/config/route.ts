@@ -1,8 +1,9 @@
 import { db } from '@/lib/db';
 import { handle, json, readBody } from '@/lib/http';
 import { requireStaff } from '@/lib/auth';
-import { configSchema } from '@/lib/schemas';
-import { audit, actorOf } from '@/lib/orders';
+import { configSchema, SIZE_NAMES } from '@/lib/schemas';
+import { Prisma } from '@/generated/prisma/client';
+import { audit, actorOf, sizesOf } from '@/lib/orders';
 export const dynamic = 'force-dynamic';
 
 export const PUT = handle(async (req) => {
@@ -15,10 +16,14 @@ export const PUT = handle(async (req) => {
     const changes: string[] = [];
     for (const [i, m] of menu.entries()) {
       const e = existing.get(m.id);
-      if (!e) { await tx.menuItem.create({ data: { ...m, sort: i } }); changes.push('added ' + m.name); }
-      else if (e.name !== m.name || e.price !== m.price || e.cat !== m.cat || e.veg !== m.veg) {
-        await tx.menuItem.update({ where: { id: m.id }, data: { name: m.name, price: m.price, cat: m.cat, veg: m.veg } });
-        if (e.price !== m.price) changes.push(`${m.name} ₹${e.price}→₹${m.price}`); else changes.push('edited ' + m.name);
+      const sizes = m.sizes && m.sizes.length ? SIZE_NAMES.map((n) => m.sizes!.find((x) => x.n === n)).filter((x): x is { n: (typeof SIZE_NAMES)[number]; p: number } => !!x) : null;
+      const price = sizes ? Math.min(...sizes.map((x) => x.p)) : m.price;
+      const data = { name: m.name, price, cat: m.cat, veg: m.veg, sizes: sizes ?? Prisma.DbNull };
+      if (!e) { await tx.menuItem.create({ data: { id: m.id, ...data, sort: i } }); changes.push('added ' + m.name); }
+      else if (e.name !== m.name || e.price !== price || e.cat !== m.cat || e.veg !== m.veg || JSON.stringify(sizesOf(e.sizes)) !== JSON.stringify(sizes ?? [])) {
+        await tx.menuItem.update({ where: { id: m.id }, data });
+        if (JSON.stringify(sizesOf(e.sizes)) !== JSON.stringify(sizes ?? [])) changes.push(`${m.name} sizes ${sizes ? sizes.map((x) => x.n[0] + ' ₹' + x.p).join(' / ') : 'off'}`);
+        else if (e.price !== price) changes.push(`${m.name} ₹${e.price}→₹${price}`); else changes.push('edited ' + m.name);
       }
     }
     await audit(tx, actorOf(me), 'Settings/menu updated', 'config', '', { gstBp: before?.gstBp, requireApproval: before?.requireApproval }, { gstBp: Math.round(st.gstRate * 100), requireApproval: st.requireApproval, menu: changes.slice(0, 20) });

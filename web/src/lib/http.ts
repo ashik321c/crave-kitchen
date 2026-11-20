@@ -15,13 +15,14 @@ type Ctx = { params: Promise<Record<string, string>> };
 type Handler = (req: NextRequest, ctx: Ctx) => Promise<Response>;
 
 /** Wraps every API route: origin check + size cap on writes, consistent error responses, no stack traces to clients. */
-export function handle(fn: Handler) {
+export function handle(fn: Handler, opts: { maxBytes?: number } = {}) {
+  const cap = opts.maxBytes ?? 64 * 1024;
   return async (req: NextRequest, ctx: Ctx) => {
     try {
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         checkOrigin(req);
         const len = Number(req.headers.get('content-length') || 0);
-        if (len > 64 * 1024) throw new HttpError(413, 'Request too large.', 'too_large');
+        if (len > cap) throw new HttpError(413, 'Request too large.', 'too_large');
       }
       return await fn(req, ctx);
     } catch (e: unknown) {

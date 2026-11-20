@@ -31,9 +31,9 @@ export default async function QrSheet() {
         <div className="min-w-0 flex-1">
           <div className="text-xs font-bold uppercase tracking-[.12em] text-brand">{s?.name || 'CREV KITCHEN'}</div>
           <div className="text-2xl font-extrabold">Our menu</div>
-          <div className="text-sm font-semibold">Scan to see dishes &amp; prices</div>
+          <div className="text-sm font-semibold">Scan to see the menu &amp; order takeaway</div>
           <a href={menuUrl} className="no-print mt-1 block break-all text-sm text-brand underline">{menuUrl}</a>
-          <div className="no-print text-xs text-muted">View only. Share this link on WhatsApp, Instagram or Google, or print it for the door.</div>
+          <div className="no-print text-xs text-muted">Customers see photos and prices and can order takeaway (you accept each order). Share on WhatsApp, Instagram or Google, or print it for the door.</div>
         </div>
       </section>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 print:grid-cols-3">

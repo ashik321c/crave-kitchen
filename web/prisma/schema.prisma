@@ -30,6 +30,16 @@ model MenuItem {
   veg       Boolean
   avail     Boolean  @default(true)
   sort      Int      @default(0)
+  photo     String   @default("") // "/dishes/m1.jpg" (demo) or "/api/photo/m1?v=…" (uploaded); "" = placeholder
+  sizes     Json? // [{ n: "Small"|"Medium"|"Large", p: price }] — null/empty = single price
+  updatedAt DateTime @updatedAt
+}
+
+/** Photos uploaded by the owner, kept in the database (no extra storage service). */
+model DishPhoto {
+  id        String   @id // menu item id
+  type      String // image/jpeg | image/webp | image/png
+  data      Bytes
   updatedAt DateTime @updatedAt
 }
 
@@ -95,6 +105,7 @@ model Order {
   byId        String?
   byName      String      @default("")
   mergedInto  String?
+  pickKey     String? // sha256 of the takeaway customer's private status key
   updatedAt   DateTime    @updatedAt
   items       OrderItem[]
 
@@ -102,6 +113,7 @@ model Order {
   @@index([status])
   @@index([createdAt])
   @@index([tableId, status])
+  @@index([type, status])
 }
 
 model OrderItem {
@@ -115,6 +127,7 @@ model OrderItem {
   cat     String
   veg     Boolean
   qty     Int
+  size    String  @default("")
   note    String  @default("")
   done    Boolean @default(false)
   kot     Int?

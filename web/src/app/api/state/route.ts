@@ -3,6 +3,7 @@ import { handle, json } from '@/lib/http';
 import { requireStaff } from '@/lib/auth';
 import { can, permissionsFor } from '@/lib/policy';
 import { toClient, withItems } from '@/lib/orders';
+import { menuOut } from '@/lib/menu';
 export const dynamic = 'force-dynamic';
 
 const LIVE = ['running', 'paid', 'cancelled'];
@@ -28,7 +29,7 @@ export const GET = handle(async (req) => {
     ]);
     config = {
       settings: { name: s?.name || 'CREV KITCHEN', address: s?.address || '', phone: s?.phone || '', gstin: s?.gstin || '', gstRate: (s?.gstBp ?? 500) / 100, currency: s?.currency || '₹', requireApproval: s?.requireApproval ?? true },
-      menu: menu.map((m) => ({ id: m.id, name: m.name, price: m.price, cat: m.cat, veg: m.veg, avail: m.avail })),
+      menu: menu.map(menuOut),
       tables,
     };
   }

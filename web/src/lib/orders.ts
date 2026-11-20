@@ -1,9 +1,17 @@
+import crypto from 'node:crypto';
 import { db, type Tx } from './db';
 import { HttpError } from './http';
 import { calcTotals } from './money';
 import type { StaffCtx } from './auth';
 
-export type LineIn = { mid: string; qty: number; note?: string };
+export type LineIn = { mid: string; qty: number; note?: string; size?: string };
+export type Size = { n: string; p: number };
+
+/** Sizes stored on a menu item (JSON). Anything malformed is ignored. */
+export function sizesOf(v: unknown): Size[] {
+  return Array.isArray(v) ? v.filter((x): x is Size => !!x && typeof x.n === 'string' && Number.isInteger(x.p) && x.p > 0) : [];
+}
+export const sha256 = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
 type Actor = { id: string | null; name: string };
 
 export const actorOf = (s: StaffCtx | null): Actor => (s ? { id: s.id, name: s.name } : { id: null, name: 'Customer (QR)' });
@@ -40,7 +48,7 @@ export function toClient(o: OrderFull) {
     gst: o.gstBp / 100,
     by: o.byId || '',
     byName: o.byName,
-    items: o.items.map((i) => ({ mid: i.mid, name: i.name, price: i.price, cat: i.cat, veg: i.veg, qty: i.qty, note: i.note, done: i.done, kot: i.kot })),
+    items: o.items.map((i) => ({ mid: i.mid, name: i.name, size: i.size, price: i.price, cat: i.cat, veg: i.veg, qty: i.qty, note: i.note, done: i.done, kot: i.kot })),
   };
 }
 
@@ -70,7 +78,14 @@ async function buildLines(tx: Tx, lines: LineIn[]) {
     const m = byId.get(l.mid);
     if (!m) throw new HttpError(400, 'A dish in this order no longer exists. Refresh the menu.', 'bad_item');
     if (!m.avail) throw new HttpError(409, `${m.name} is sold out. Remove it to continue.`, 'sold_out');
-    return { mid: m.id, name: m.name, price: m.price, cat: m.cat, veg: m.veg, qty: l.qty, note: (l.note || '').trim(), done: false };
+    const sz = sizesOf(m.sizes);
+    let price = m.price, size = '';
+    if (sz.length) {
+      const pick = sz.find((x) => x.n === l.size);
+      if (!pick) throw new HttpError(400, `Choose a size for ${m.name}.`, 'need_size');
+      price = pick.p; size = pick.n;
+    } else if (l.size) throw new HttpError(400, `${m.name} has no sizes any more. Refresh the menu.`, 'bad_size');
+    return { mid: m.id, name: m.name, size, price, cat: m.cat, veg: m.veg, qty: l.qty, note: (l.note || '').trim(), done: false };
   });
 }
 
@@ -161,6 +176,30 @@ export async function createCustomerOrder(tableToken: string, lines: LineIn[], n
   return res.o;
 }
 
+/** Customer takeaway order from the public menu link. Always waits for staff approval. */
+export async function createTakeawayOrder(lines: LineIn[], name: string, phone: string) {
+  return db.$transaction(async (tx) => {
+    const s = await settings(tx);
+    const waiting = await tx.order.count({ where: { type: 'take', source: 'qr', status: 'pending' } });
+    if (waiting >= 15) throw new HttpError(429, 'We have many takeaway orders waiting right now. Please try again in a few minutes or call us.', 'busy');
+    const mine = await tx.order.count({ where: { type: 'take', source: 'qr', status: 'pending', phone } });
+    if (mine >= 2) throw new HttpError(429, 'You already have orders waiting for us to confirm. Please wait a moment.', 'too_many_pending');
+    const items = await buildLines(tx, lines);
+    const tt = calcTotals(items, 'pct', 0, s.gstBp / 100);
+    const key = crypto.randomBytes(18).toString('base64url');
+    const o = await tx.order.create({
+      data: {
+        type: 'take', tableId: null, customer: name.trim().slice(0, 40), phone, status: 'pending', ks: 'new', source: 'qr', pickKey: sha256(key),
+        sub: tt.sub, disc: 0, tax: tt.tax, total: tt.total, gstBp: s.gstBp, byName: 'Customer (QR takeaway)',
+        items: { create: items.map((it, i) => ({ ...it, pos: i })) },
+      },
+      include: withItems,
+    });
+    await audit(tx, actorOf(null), 'QR takeaway order received', 'order', o.id, undefined, { customer: o.customer, total: o.total, lines: items.length });
+    return { o, key };
+  });
+}
+
 /** Accept a pending QR order: joins the table's open bill (new KOT) or opens a new bill. */
 export async function acceptPending(staff: StaffCtx | null, id: string) {
   const actor = actorOf(staff);
@@ -171,7 +210,7 @@ export async function acceptPending(staff: StaffCtx | null, id: string) {
     if (open) {
       const n = await nextNumbers(tx, false);
       const base = open.items.length;
-      await tx.orderItem.createMany({ data: p.items.map((it, i) => ({ orderId: open.id, pos: base + i, mid: it.mid, name: it.name, price: it.price, cat: it.cat, veg: it.veg, qty: it.qty, note: it.note, done: false, kot: n.kot })) });
+      await tx.orderItem.createMany({ data: p.items.map((it, i) => ({ orderId: open.id, pos: base + i, mid: it.mid, name: it.name, size: it.size, price: it.price, cat: it.cat, veg: it.veg, qty: it.qty, note: it.note, done: false, kot: n.kot })) });
       const all = [...open.items, ...p.items];
       const pct = /%$/.test(open.discLabel);
       const t = calcTotals(all, pct ? 'pct' : 'flat', pct ? parseFloat(open.discLabel) : open.disc, open.gstBp / 100);

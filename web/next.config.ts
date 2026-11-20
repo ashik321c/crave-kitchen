@@ -5,7 +5,7 @@ const csp = [
   // The staff screens are a tested single-file app with inline script/style (logged deviation, see SECURITY-LOG).
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  "img-src 'self' data: blob:",
   "connect-src 'self'",
   "font-src 'self'",
   "frame-ancestors 'none'",
