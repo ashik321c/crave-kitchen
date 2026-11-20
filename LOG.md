@@ -49,3 +49,4 @@
 - Migrations applied to Supabase; data copied from Neon with verification (Setting 1, Counter 1, Staff 1, Session 2, MenuItem 46, DishPhoto 0, DiningTable 14, Order 4, OrderItem 7, AuditLog 14; totals and counters match).
 - Deployed: runtime uses SB_POSTGRES_URL (transaction pooler) with strict TLS pinned to Supabase Root 2021 CA. Live test: order written to Supabase, absent from Neon. Neon kept as backup (owner decides removal).
 - Leftover Secret vars SUPABASE_DATABASE_URL (example value) and MOVE_FROM_NEON need human approval to delete; code ignores them (SB_ vars take priority; move script skips when Supabase has staff).
+- 2026-11-20 M-final (v3): owner chose to keep the Vercel-made Supabase. Final live checks all pass (health, staff, menu, credits, photos, QR sheet guarded, HSTS + frame DENY). Production deployment crev-kitchen-i2h4rxsgc → crev-kitchen.vercel.app.
