@@ -10,7 +10,7 @@
     "sync-ui": "node scripts/sync-ui.mjs",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "vercel-build": "node scripts/sync-ui.mjs && prisma generate && prisma migrate deploy && prisma db seed && next build"
+    "vercel-build": "node scripts/sync-ui.mjs && prisma generate && prisma migrate deploy && node scripts/move-to-supabase.mjs && prisma db seed && next build"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

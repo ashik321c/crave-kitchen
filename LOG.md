@@ -40,3 +40,8 @@
 ## 2026-11-20 · M7–M10 (PLAN-v3)
 - Owner approved PLAN-v3; mid-build owner asked for (a) Supabase database (own account) and (b) Kuzhimandi-style menu with Quarter/Half/Full — both confirmed via questions.
 - Migrations 0002 (photos/sizes/takeaway, add-only) and 0003 (menu replacement). Tests 69/69; browser checks at 375 px; offline integrity 7/7.
+
+## 2026-11-20 · Supabase move (in progress)
+- Team forces production env vars to Secret → can't read SUPABASE_DATABASE_URL locally. Added one-time `web/scripts/move-to-supabase.mjs` run inside the Vercel build (guarded by MOVE_FROM_NEON=1 + empty Supabase; verifies counts/totals/counters; any error fails the build so the live site stays on Neon). Tested locally: copy, re-run skip, bytea/jsonb/timestamps identical.
+- prisma.config + move script switch Supabase pooler 6543 → 5432 (session mode) for migrations/copy.
+- Deploys 1–2 failed safely before any data change: saved address is the example from the instructions (`postgres.abcdefgh`), not the owner's real Supabase address. Live site unchanged on Neon.
