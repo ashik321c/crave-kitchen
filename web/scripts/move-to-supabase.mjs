@@ -5,9 +5,13 @@
 // Any mismatch throws, which fails the build, so the current live site stays as it is.
 process.env.TZ = 'UTC';
 const { default: pg } = await import('pg');
+const fs = await import('node:fs');
+const CA = fs.readFileSync(new URL('../certs/supabase-root-2021.pem', import.meta.url), 'utf8');
+/** Strict TLS against the pinned Supabase root CA for Supabase hosts (same rule as src/lib/pgssl.ts). */
+function cfg(url) { const u = new URL(url); if (!/\.supabase\.(com|co)$/.test(u.hostname)) return { connectionString: url }; for (const k of ['sslmode', 'supa', 'pgbouncer']) u.searchParams.delete(k); return { connectionString: u.toString(), ssl: { ca: CA, rejectUnauthorized: true, servername: u.hostname } }; }
 
 // Use session mode (5432) for the copy transaction when the transaction pooler (6543) is configured.
-const TARGET = (() => { const v = process.env.SUPABASE_DIRECT_URL || process.env.SUPABASE_DATABASE_URL; if (!v) return v; try { const u = new URL(v); if (u.hostname.endsWith('.pooler.supabase.com') && u.port === '6543') u.port = '5432'; return u.toString(); } catch { return v; } })();
+const TARGET = (() => { const v = process.env.SUPABASE_DIRECT_URL || process.env.SB_POSTGRES_URL_NON_POOLING || process.env.SUPABASE_DATABASE_URL; if (!v) return v; try { const u = new URL(v); if (u.hostname.endsWith('.pooler.supabase.com') && u.port === '6543') u.port = '5432'; return u.toString(); } catch { return v; } })();
 const SOURCE = process.env.NEON_SOURCE_URL || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 const log = (...a) => console.log('[move-to-supabase]', ...a);
 
@@ -19,8 +23,8 @@ if (TARGET === SOURCE) throw new Error('source and target are the same database'
 const TABLES = ['Setting', 'Counter', 'Staff', 'Session', 'MenuItem', 'DishPhoto', 'DiningTable', 'Order', 'OrderItem', 'AuditLog'];
 const JSON_TYPES = new Set([114, 3802]);
 
-const src = new pg.Client({ connectionString: SOURCE });
-const dst = new pg.Client({ connectionString: TARGET });
+const src = new pg.Client(cfg(SOURCE));
+const dst = new pg.Client(cfg(TARGET));
 await src.connect();
 await dst.connect();
 try {

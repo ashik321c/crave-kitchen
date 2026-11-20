@@ -38,3 +38,8 @@
 - Photo upload: manager-only (`config.write`), body cap 600 KB on that route only, decoded cap 400 KB, magic-byte type check, SVG/other types refused, served from /api/photo/[id] with nosniff and immutable cache. CSP img-src now allows blob: (local preview only).
 - Staff app: photo URLs pass a strict path allow-list (`safePhoto`) before rendering; imported backups validate size names against the six allowed values.
 - Demo photos: Wikimedia Commons, CC0 / CC BY / CC BY-SA; attribution at /credits; resized/re-encoded locally with sips.
+
+## 2026-11-20 · Database moved to Supabase
+- TLS: node-pg verify-full failed on Supabase's private CA. Instead of disabling verification, the app pins "Supabase Root 2021 CA" (SHA-256 80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA), fetched from Supabase's download and matched against the live server chain. rejectUnauthorized stays true.
+- Production settings were pulled to a temp file (chmod 600) only to run migrations/copy, then deleted. No connection strings printed or committed.
+- The Supabase integration also created API keys (SB_SUPABASE_*); the app does not use them and none are exposed to the browser by app code (NEXT_PUBLIC_SB_* vars exist but are unused).

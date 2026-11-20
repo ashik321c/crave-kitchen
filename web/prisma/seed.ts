@@ -4,11 +4,12 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { pgConfig } from '../src/lib/pgssl';
 import fs from 'node:fs';
 import path from 'node:path';
 import { MENU } from './demo';
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: (process.env.SUPABASE_DIRECT_URL || process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL)!, max: 1 }) });
+const db = new PrismaClient({ adapter: new PrismaPg(pgConfig((process.env.SUPABASE_DIRECT_URL || process.env.SB_POSTGRES_URL_NON_POOLING || process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL)!, { max: 1 })) });
 
 
 async function main() {

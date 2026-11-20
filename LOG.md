@@ -45,3 +45,7 @@
 - Team forces production env vars to Secret → can't read SUPABASE_DATABASE_URL locally. Added one-time `web/scripts/move-to-supabase.mjs` run inside the Vercel build (guarded by MOVE_FROM_NEON=1 + empty Supabase; verifies counts/totals/counters; any error fails the build so the live site stays on Neon). Tested locally: copy, re-run skip, bytea/jsonb/timestamps identical.
 - prisma.config + move script switch Supabase pooler 6543 → 5432 (session mode) for migrations/copy.
 - Deploys 1–2 failed safely before any data change: saved address is the example from the instructions (`postgres.abcdefgh`), not the owner's real Supabase address. Live site unchanged on Neon.
+- 2026-11-20 later: owner could not save a working address (team forces Secret; example address kept). Switched to Supabase via Vercel Marketplace (owner accepted terms): `crev-kitchen-db-supabase`, region sin1, free plan, env prefix SB_.
+- Migrations applied to Supabase; data copied from Neon with verification (Setting 1, Counter 1, Staff 1, Session 2, MenuItem 46, DishPhoto 0, DiningTable 14, Order 4, OrderItem 7, AuditLog 14; totals and counters match).
+- Deployed: runtime uses SB_POSTGRES_URL (transaction pooler) with strict TLS pinned to Supabase Root 2021 CA. Live test: order written to Supabase, absent from Neon. Neon kept as backup (owner decides removal).
+- Leftover Secret vars SUPABASE_DATABASE_URL (example value) and MOVE_FROM_NEON need human approval to delete; code ignores them (SB_ vars take priority; move script skips when Supabase has staff).

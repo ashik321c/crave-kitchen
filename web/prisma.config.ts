@@ -12,5 +12,5 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: { path: 'prisma/migrations', seed: 'tsx prisma/seed.ts' },
   // Migrations use the direct (unpooled) connection. Supabase vars win when set (database moved from Neon to Supabase).
-  datasource: { url: sessionMode(process.env.SUPABASE_DIRECT_URL || process.env.SUPABASE_DATABASE_URL) || process.env.DATABASE_URL_UNPOOLED || env('DATABASE_URL') },
+  datasource: { url: sessionMode(process.env.SUPABASE_DIRECT_URL || process.env.SB_POSTGRES_URL_NON_POOLING || process.env.SUPABASE_DATABASE_URL) || process.env.DATABASE_URL_UNPOOLED || env('DATABASE_URL') },
 });
