@@ -27,3 +27,7 @@
 
 ## M-final · 2026-11-18
 - Online at https://crev-kitchen.vercel.app (staff: /staff, QR cards: /qr, customers: /t/<table-code>).
+
+## 2026-11-20 · Public menu page
+- New view-only menu at /menu (search, categories, veg-only filter, sold-out shown, GST note). Sends only dish name, price, category, veg, availability.
+- QR sheet (/qr) now has a "Our menu" QR card with the shareable link.

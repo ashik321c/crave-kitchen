@@ -32,3 +32,7 @@
 ## 2026-11-20 · fix-3: staff login on desktop
 - Login box was squeezed into the hidden sidebar column on wide screens; login-mode now uses one column (centered).
 - Keyboard PIN entry on login (0–9, Backspace, Enter). Verified live: 1400px window, box centered, keys fill dots.
+
+## 2026-11-20 · Owner support + /menu
+- OWNER-PIN.txt PIN line found erased; on owner's explicit request Owner PIN reset to 0000 in prod DB (bcrypt hash, lockout cleared); login verified; stale file deleted. Owner advised to change it.
+- Added public /menu page + menu QR card on /qr. tsc OK; local check (48 dishes, veg filter 34 veg / 0 non-veg, no private fields); deployed; live /menu 200.
