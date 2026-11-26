@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quotation – CREV KITCHEN Order System</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 16mm; }
+  :root { --brand:#1D5A3B; --soft:#DCEADF; --ink:#13241A; --muted:#5A6B60; --line:#D3DDD5; --gold:#F2C14E; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); font-size: 10.6pt; line-height: 1.5; margin: 0; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid var(--brand); padding-bottom:12px; }
+  .title { font-size:24pt; font-weight:800; letter-spacing:.06em; color:var(--brand); margin:0; }
+  .meta { width:auto; } .meta td { padding:1px 0 1px 14px; border:0; font-size:10pt; white-space:nowrap; }
+  table.items { break-inside: auto; } table.items tr { break-inside: avoid; }
+  .meta td:first-child { color:var(--muted); padding-left:0; }
+  .parties { display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin:14px 0 8px; }
+  .box { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#F7FAF7; break-inside: avoid; }
+  .box .k { font-size:9pt; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:3px; }
+  h2 { font-size:12.5pt; color:var(--brand); margin:16px 0 6px; break-after: avoid; }
+  table { width:100%; border-collapse: collapse; margin: 4px 0 8px; break-inside: avoid; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align: top; }
+  th { background: var(--soft); font-size:10pt; }
+  td.n, th.n { text-align:right; white-space:nowrap; }
+  td ul { margin:2px 0 0; padding-left:16px; } td li { margin:1px 0; }
+  tr.total td { font-weight:800; font-size:11.5pt; background:#F2F7F3; }
+  .sum { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin:10px 0 4px; }
+  .sum .box .v { font-size:17pt; font-weight:800; color:var(--brand); line-height:1.15; }
+  .sum .box .s { font-size:9pt; color:var(--muted); }
+  ol, ul { margin: 4px 0 8px; padding-left: 20px; } li { margin: 2px 0; }
+  .sign { display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-top:26px; break-inside: avoid; }
+  .sign div { border-top:1px solid var(--ink); padding-top:6px; font-size:10pt; }
+  .muted { color:var(--muted); }
+  .foot { margin-top:14px; color:var(--muted); font-size:8.8pt; border-top:1px solid var(--line); padding-top:6px; }
+  .page { break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <p class="title">QUOTATION</p>
+    <div class="muted">Restaurant order system for CREV KITCHEN</div>
+  </div>
+  <table class="meta">
+    <tr><td>Quotation no.</td><td><b>CK-Q-2026-001</b></td></tr>
+    <tr><td>Date</td><td>26 November 2026</td></tr>
+    <tr><td>Valid until</td><td>11 December 2026</td></tr>
+  </table>
+</div>
+
+<div class="parties">
+  <div class="box">
+    <div class="k">From</div>
+    <b>Ashik Jubair</b><br>Web Developer<br>Phone / WhatsApp: +91 96335 23554
+  </div>
+  <div class="box">
+    <div class="k">To</div>
+    <b>CREV KITCHEN</b><br>Address: ______________________________<br>Contact person: ________________________
+  </div>
+</div>
+
+<div class="sum">
+  <div class="box"><div class="k">One-time total</div><div class="v">₹48,000</div><div class="s">Build + 1 year hosting + 1 year domain</div></div>
+  <div class="box"><div class="k">Payment</div><div class="v">One payment</div><div class="s">Full amount at handover / go-live</div></div>
+  <div class="box"><div class="k">Next payment</div><div class="v">After 1 year</div><div class="s">Hosting + domain renewal only</div></div>
+</div>
+
+<h2>1. What is included (one-time payment)</h2>
+<table class="items">
+  <tr><th style="width:5%">#</th><th>Work included</th><th class="n" style="width:20%">Amount (₹)</th></tr>
+  <tr><td>1</td><td><b>Restaurant order system (custom-built)</b>
+    <ul>
+      <li>Staff screens: Dashboard, POS / cashier, Waiter (phone), Kitchen display, Tables, Daily collection, Sales reports, Settings</li>
+      <li>GST bills and kitchen tickets (KOT) for 80 mm thermal printers</li>
+      <li>Staff logins with PINs and roles (Owner/Manager, Cashier, Waiter, Kitchen) and an activity log</li>
+    </ul></td><td class="n" rowspan="4" style="vertical-align:middle">Build &amp; setup<br><b>25,000</b></td></tr>
+  <tr><td>2</td><td><b>Customer ordering</b>
+    <ul>
+      <li>QR code ordering at 14 tables; staff accept each order before it reaches the kitchen</li>
+      <li>Takeaway ordering from a menu link / door QR, with live order status for the customer</li>
+    </ul></td></tr>
+  <tr><td>3</td><td><b>Menu and design</b>
+    <ul>
+      <li>46-dish Arabian / Kuzhimandi menu set up with Quarter / Half / Full and Small / Medium / Large sizes</li>
+      <li>Green chalkboard customer menu design with hand-drawn illustrations and dish photos</li>
+      <li>Owner can change prices, sizes, photos and sold-out items at any time</li>
+    </ul></td></tr>
+  <tr><td>4</td><td><b>Go-live</b>
+    <ul>
+      <li>Online hosting and database set up (Singapore servers, secure HTTPS)</li>
+      <li>Printable table QR cards and menu QR card (file)</li>
+      <li>Owner guide (PDF), customer privacy notice, staff training (about 1 hour)</li>
+    </ul></td></tr>
+  <tr><td>5</td><td><b>Hosting for 1 year</b>
+    <ul>
+      <li>Vercel Pro hosting for 12 months from go-live (covers US$20 × 12 plus exchange and bank fees)</li>
+      <li>Supabase database (free plan) set up and connected</li>
+    </ul></td><td class="n" style="vertical-align:middle">22,000</td></tr>
+  <tr><td>6</td><td><b>Domain for 1 year</b>
+    <ul>
+      <li>Own web address, e.g. <i>crevkitchen.in</i> (subject to availability), connected with secure HTTPS</li>
+    </ul></td><td class="n" style="vertical-align:middle">1,000</td></tr>
+  <tr><td>7</td><td><b>Support for 1 year</b>
+    <ul>
+      <li>Help by phone / WhatsApp, bug fixes, and small changes (menu items, prices, text, photos you send) for 12 months</li>
+    </ul></td><td class="n" style="vertical-align:middle">Included</td></tr>
+  <tr class="total"><td colspan="2">Total one-time payment</td><td class="n">₹48,000</td></tr>
+</table>
+<p class="muted">After the first year, hosting and the domain renew yearly. At current prices that is about ₹23,000 per year; the renewal will be quoted before it is due.</p>
+
+<h2>2. Payment</h2>
+<table>
+  <tr><th>When</th><th>What</th><th class="n">Amount (₹)</th></tr>
+  <tr><td>At handover / go-live</td><td>One-time full payment: build, setup, 1 year hosting, 1 year domain, 1 year support</td><td class="n">48,000</td></tr>
+  <tr class="total"><td colspan="2">Total</td><td class="n">₹48,000</td></tr>
+</table>
+<p class="muted">Payment by UPI, bank transfer or cash. GST not applicable (the developer is not registered under GST).</p>
+
+<h2>3. Not included (quoted separately if needed)</h2>
+<ul>
+  <li>Hardware: thermal printer, tablet, phones, computer, internet / Wi-Fi.</li>
+  <li>Professional food photography.</li>
+  <li>Database upgrade to Supabase Pro for automatic daily backups (about ₹2,200 per month), if wanted.</li>
+  <li>Large new features beyond this scope, e.g. online payment, delivery-app integration, inventory.</li>
+  <li>Printing and lamination of QR cards.</li>
+</ul>
+
+<h2>4. Terms</h2>
+<ol>
+  <li>Go-live within 7 days of receiving the restaurant’s final menu, prices and details. Payment is due in full on the go-live day.</li>
+  <li>All restaurant data (menu, bills, customer orders) belongs to CREV KITCHEN and can be exported at any time.</li>
+  <li>The system is hosted on the developer’s account for the paid year. The domain is registered for 1 year from go-live.</li>
+  <li>Hosting and domain renewal is due yearly. If renewal is not paid within 30 days of the due date, service may be paused after notice; data is kept and can be exported.</li>
+  <li>If CREV KITCHEN stops using the service, the developer gives a full data export.</li>
+  <li>Requires a working internet connection at the restaurant.</li>
+  <li>Prices in this quotation are valid until 11 December 2026.</li>
+</ol>
+
+<div class="sign">
+  <div><b>For the developer</b><br>Ashik Jubair<br><span class="muted">Signature &amp; date</span></div>
+  <div><b>Accepted by CREV KITCHEN</b><br>Name: ______________________<br><span class="muted">Signature &amp; date</span></div>
+</div>
+
+<div class="foot">Quotation CK-Q-2026-001 · All amounts in Indian Rupees (₹) · Thank you for the opportunity to work with CREV KITCHEN.</div>
+</body>
+</html>
