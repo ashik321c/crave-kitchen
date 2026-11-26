@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CatDoodle, Dallah, Lantern, MandiPot, Squiggle, TeaGlass } from './Doodles';
 
 type Size = { n: string; p: number };
 type Dish = { id: string; name: string; price: number; cat: string; veg: boolean; avail: boolean; photo: string; sizes: Size[] };
@@ -13,7 +14,6 @@ type Sent = { ref: string; status: string; ks: string; bill: number | null; merg
 export type Mode = { kind: 'table'; token: string } | { kind: 'take' };
 
 const CAT_ORDER = ['Mandi & Madfoon', 'Al Faham & Grills', 'Shawarma & Rolls', 'Arabic Starters', 'Breads & Rice', 'Desserts', 'Juices & Shakes', 'Mojitos', 'Tea & Drinks'];
-const CAT_ICON: Record<string, string> = { 'Mandi & Madfoon': '🍗', 'Al Faham & Grills': '🔥', 'Shawarma & Rolls': '🌯', 'Arabic Starters': '🧆', 'Breads & Rice': '🍚', Desserts: '🍮', 'Juices & Shakes': '🥤', Mojitos: '🍹', 'Tea & Drinks': '☕' };
 const billNo = (n: number | null) => 'B' + String(n ?? 0).padStart(4, '0');
 
 function storeKey(mode: Mode) { return mode.kind === 'table' ? 'crev_qr_' + mode.token : 'crev_take'; }
@@ -36,9 +36,9 @@ function statusLabel(o: Sent, mode: Mode, approval: boolean) {
 
 function Photo({ d, className }: { d: Dish; className: string }) {
   const [bad, setBad] = useState(false);
-  if (!d.photo || bad) return <div className={`grid place-items-center bg-brand-soft text-3xl ${className}`} aria-hidden="true">{CAT_ICON[d.cat] || '🍽️'}</div>;
+  if (!d.photo || bad) return <div className={`grid place-items-center bg-board-2 text-chalk ${className}`} aria-hidden="true"><CatDoodle cat={d.cat} width="46%" height="46%" className="max-h-40 text-gold" /></div>;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={d.photo} alt={d.name} loading="lazy" decoding="async" onError={() => setBad(true)} className={`object-cover ${className}`} />;
+  return <img src={d.photo} alt={d.name} loading="lazy" decoding="async" onError={() => setBad(true)} className={`food-photo object-cover ${className}`} />;
 }
 
 export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: MenuInfo }) {
@@ -103,6 +103,9 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
     return (info?.menu || []).filter((m) => (cat === 'All' || m.cat === cat) && (!vegOnly || m.veg) && (!term || m.name.toLowerCase().includes(term)));
   }, [info, cat, q, vegOnly]);
 
+  const groups = useMemo(() => cats.filter((c) => c !== 'All').map((c) => ({ c, items: list.filter((m) => m.cat === c) })).filter((g) => g.items.length), [cats, list]);
+  // House specials: the first dishes with photos from the signature categories.
+  const specials = useMemo(() => (info?.menu || []).filter((m) => m.avail && m.photo && (m.cat === 'Mandi & Madfoon' || m.cat === 'Al Faham & Grills')).slice(0, 6), [info]);
   const priceOf = (l: Line) => { const m = byId.get(l.mid); if (!m) return 0; return m.sizes.length ? m.sizes.find((s) => s.n === l.size)?.p ?? 0 : m.price; };
   const qtyOf = (id: string) => cart.filter((l) => l.mid === id).reduce((s, l) => s + l.qty, 0);
   const count = cart.reduce((s, l) => s + l.qty, 0);
@@ -148,40 +151,33 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
   }
 
   if (error) return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-3 p-6 text-center">
-      <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand text-lg font-extrabold text-white">CK</div>
-      <h1 className="text-xl font-bold">We could not open the menu</h1>
-      <p className="text-muted">{error}</p>
-      <button onClick={loadMenu} className="mt-2 rounded-xl bg-brand px-5 py-3 font-semibold text-white">Try again</button>
+    <main className="board flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
+      <MandiPot size={64} className="text-gold" />
+      <h1 className="chalk-text font-chalk text-4xl">We could not open the menu</h1>
+      <p className="font-hand text-chalkdim">{error}</p>
+      <button onClick={loadMenu} className="mt-2 rounded-xl bg-gold px-5 py-3 font-bold text-board">Try again</button>
     </main>
   );
 
-  if (!info) return <main className="mx-auto flex min-h-dvh max-w-md items-center justify-center p-6 text-muted">Opening the menu…</main>;
+  if (!info) return <main className="board flex min-h-dvh flex-col items-center justify-center gap-2 p-6"><TeaGlass size={56} className="text-gold" /><span className="chalk-text font-chalk text-3xl">Opening the menu…</span></main>;
 
   const dishPrice = dish ? (dish.d.sizes.length ? dish.d.sizes.find((s) => s.n === dish.size)?.p ?? 0 : dish.d.price) : 0;
 
   return (
-    <main className="mx-auto max-w-xl pb-32">
-      <header className="bg-brand-dark px-4 pb-5 pt-[calc(16px+env(safe-area-inset-top))] text-white">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-white text-sm font-extrabold text-brand-dark">CK</div>
-            <div className="min-w-0">
-              <div className="truncate text-base font-bold tracking-[.06em]">{info.restaurant}</div>
-              <div className="text-xs text-white/70">{take ? 'Order for takeaway · pay at pickup' : 'Order from your table'}</div>
-            </div>
-          </div>
-          {info.table ? (
-            <div className="flex-none rounded-xl bg-white/15 px-3 py-1.5 text-right">
-              <div className="text-[10px] uppercase tracking-[.1em] text-white/70">Table</div>
-              <div className="text-lg font-extrabold leading-tight">{info.table.name}</div>
-            </div>
-          ) : (
-            <div className="flex-none rounded-xl bg-white/15 px-3 py-1.5 text-sm font-bold">🛍️ Takeaway</div>
-          )}
+    <div className="board relative min-h-dvh">
+    <main className="relative z-[1] mx-auto max-w-xl pb-32">
+      <header className="relative overflow-hidden px-5 pb-7 pt-[calc(22px+env(safe-area-inset-top))] text-center">
+        <Lantern size={50} className="absolute left-1 top-3 text-gold opacity-80" />
+        <TeaGlass size={44} className="absolute right-2 top-5 text-chalk opacity-70" />
+        <div className="px-12 font-hand text-[12px] uppercase tracking-[.22em] text-chalkdim">Mandi · Al Faham · Chai</div>
+        <h1 className="chalk-text mt-2 font-chalk text-[50px] font-bold leading-[.95] tracking-wide">{info.restaurant}</h1>
+        <Squiggle className="mx-auto mt-1 h-3 w-52 text-gold" />
+        <p className="mt-2 font-hand text-[15px] text-chalkdim">{take ? 'Takeaway menu · pay when you pick up' : 'Pick your dishes and order from your table'}</p>
+        <div className="mt-3 inline-flex items-center gap-2 rounded-full border-2 border-dashed border-chalk/60 px-4 py-1.5 font-chalk text-2xl">
+          {info.table ? <>Table <span className="text-gold">{info.table.name}</span></> : <>🛍️ <span className="text-gold">Takeaway</span></>}
         </div>
         {take && (info.address || info.phone) && (
-          <div className="mt-3 grid gap-0.5 text-xs text-white/80">
+          <div className="mt-3 grid gap-0.5 font-hand text-sm text-chalkdim">
             {info.address && <div>{info.address}</div>}
             {info.phone && <a href={'tel:' + info.phone.replace(/[^\d+]/g, '')} className="underline underline-offset-2">{info.phone}</a>}
           </div>
@@ -189,8 +185,8 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
       </header>
 
       {sent.length > 0 && (
-        <section className="mx-4 -mt-3 rounded-2xl border border-line bg-white p-4 shadow-sm" aria-live="polite">
-          <h2 className="mb-2 text-sm font-bold">Your orders</h2>
+        <section className="mx-4 mb-4 rotate-[-.6deg] rounded-2xl bg-paper p-4 text-ink shadow-lg" aria-live="polite">
+          <h2 className="mb-2 font-chalk text-2xl text-brand-dark">Your orders</h2>
           <ul className="grid gap-3">
             {sent.map((o) => {
               const s = statusLabel(o, mode, info.requireApproval);
@@ -206,74 +202,115 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
         </section>
       )}
 
-      <div className="sticky top-0 z-10 bg-canvas/95 px-4 pb-2 pt-4 backdrop-blur">
+      {specials.length > 0 && !q.trim() && cat === 'All' && (
+        <section className="mb-2" aria-label="House specials">
+          <div className="flex items-center gap-2 px-4">
+            <span className="chalk-sign px-2.5 py-0.5 font-chalk text-xl font-bold">House specials</span>
+            <span className="font-hand text-sm text-chalkdim">swipe →</span>
+          </div>
+          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-3">
+            {specials.map((m) => (
+              <button key={m.id} type="button" onClick={() => openDish(m)} className="photo-frame w-48 flex-none snap-start text-left">
+                <div className="food-glow overflow-hidden rounded-md"><Photo d={m} className="aspect-[4/3] w-full" /></div>
+                <div className="px-1 pb-1 pt-2">
+                  <div className="truncate font-hand text-[17px] font-bold leading-tight text-board">{m.name}</div>
+                  <div className="flex items-baseline justify-between">
+                    <span className="font-chalk text-2xl font-bold text-brand">{m.sizes.length > 1 && <span className="mr-1 font-hand text-xs font-normal text-muted">from</span>}{money(m.price)}</span>
+                    <span className="rounded-md bg-board px-2 py-0.5 text-xs font-bold text-gold">ADD +</span>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="sticky top-0 z-10 border-b border-dashed border-chalk/25 bg-board/95 px-4 pb-3 pt-3 backdrop-blur">
         <div className="mb-3 flex gap-2">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes" aria-label="Search dishes" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 outline-none focus:border-brand" />
-          <button onClick={() => setVegOnly((v) => !v)} aria-pressed={vegOnly} className={`flex h-11 flex-none items-center gap-2 rounded-xl border px-3 text-sm font-semibold ${vegOnly ? 'border-veg bg-ok-soft text-ok' : 'border-line bg-white'}`}>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search dishes…" aria-label="Search dishes" className="h-11 min-w-0 flex-1 rounded-xl border border-chalk/35 bg-white/10 px-3 font-hand text-[16px] text-chalk outline-none focus:border-gold" />
+          <button onClick={() => setVegOnly((v) => !v)} aria-pressed={vegOnly} className={`flex h-11 flex-none items-center gap-2 rounded-xl border px-3 font-hand text-[15px] ${vegOnly ? 'border-gold bg-gold text-board' : 'border-chalk/35 bg-white/10 text-chalk'}`}>
             <span className="vm" aria-hidden="true" />Veg
           </button>
         </div>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist" aria-label="Categories">
           {cats.map((c) => (
-            <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`h-9 flex-none rounded-full border px-4 text-sm font-semibold ${cat === c ? 'border-brand bg-brand text-white' : 'border-line bg-white'}`}>{c}</button>
+            <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`flex h-9 flex-none items-center gap-1.5 rounded-full border px-3.5 font-hand text-[15px] ${cat === c ? 'border-gold bg-gold font-bold text-board' : 'border-chalk/40 text-chalk'}`}>{c !== 'All' && <CatDoodle cat={c} size={18} strokeWidth={3} />}{c}</button>
           ))}
         </div>
       </div>
 
-      <ul className="grid gap-3 px-4">
-        {list.length === 0 && <li className="py-10 text-center text-muted">No dishes match your search.</li>}
-        {list.map((m) => {
-          const n = qtyOf(m.id);
-          return (
-            <li key={m.id} className={`flex gap-3 rounded-2xl border bg-white p-3 ${n ? 'border-brand' : 'border-line'} ${m.avail ? '' : 'opacity-55'}`}>
-              <button type="button" onClick={() => openDish(m)} disabled={!m.avail} className="min-w-0 flex-1 text-left">
-                <div className="flex items-start gap-2"><span className={`vm mt-1 ${m.veg ? '' : 'nv'}`} aria-label={m.veg ? 'Veg' : 'Non-veg'} /><span className="font-semibold leading-tight">{m.name}</span></div>
-                <div className="mt-1.5 text-[15px] font-bold tnum">{m.sizes.length > 1 ? 'from ' : ''}{money(m.price)}</div>
-                {m.sizes.length > 0 && <div className="mt-1 text-xs text-muted">{m.sizes.map((s) => s.n).join(' · ')}</div>}
-                {!m.avail && <div className="mt-1 text-xs font-bold uppercase text-bad">Sold out</div>}
-                {n > 0 && m.sizes.length > 0 && <div className="mt-1 text-xs font-bold text-brand">{n} in your order</div>}
-              </button>
-              <div className="relative w-28 flex-none pb-4">
-                <button type="button" onClick={() => openDish(m)} disabled={!m.avail} className="block w-full overflow-hidden rounded-xl" aria-label={'See ' + m.name}>
-                  <Photo d={m} className="aspect-square w-full rounded-xl" />
-                </button>
-                {m.avail && (n === 0 || m.sizes.length > 0 ? (
-                  <button onClick={() => quickAdd(m)} className="absolute inset-x-2 bottom-0 h-9 rounded-lg border-2 border-brand bg-white text-sm font-extrabold text-brand shadow-sm">ADD{m.sizes.length ? ' +' : ''}</button>
-                ) : (
-                  <div className="absolute inset-x-2 bottom-0 flex h-9 items-center overflow-hidden rounded-lg bg-brand text-white shadow-sm">
-                    <button onClick={() => quickDec(m.id)} className="h-full flex-1 text-lg font-bold" aria-label={'Less ' + m.name}>−</button>
-                    <span className="w-6 text-center font-bold tnum">{n}</span>
-                    <button onClick={() => addLine(m.id, '', 1, '')} className="h-full flex-1 text-lg font-bold" aria-label={'More ' + m.name}>+</button>
-                  </div>
-                ))}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="grid gap-7 px-4 pt-5">
+        {groups.length === 0 && <p className="py-10 text-center font-hand text-chalkdim">No dishes match your search.</p>}
+        {groups.map((g) => (
+          <section key={g.c} aria-labelledby={'cat-' + g.c}>
+            <div className="mb-3 flex items-end gap-3">
+              <CatDoodle cat={g.c} size={36} className="flex-none text-gold" />
+              <h2 id={'cat-' + g.c} className="chalk-text min-w-0 font-chalk text-[32px] font-bold leading-none">{g.c}</h2>
+              <span className="mb-2 h-px flex-1 border-t border-dashed border-chalk/30" aria-hidden="true" />
+            </div>
+            <ul className="grid gap-3">
+              {g.items.map((m) => {
+                const n = qtyOf(m.id);
+                return (
+                  <li key={m.id} className={`flex gap-3 rounded-2xl border bg-white/[.05] p-3 ${n ? 'border-gold' : 'border-chalk/15'} ${m.avail ? '' : 'opacity-55'}`}>
+                    <button type="button" onClick={() => openDish(m)} disabled={!m.avail} className="min-w-0 flex-1 text-left">
+                      <div className="flex items-start gap-2"><span className={`vm mt-1.5 ${m.veg ? '' : 'nv'}`} aria-label={m.veg ? 'Veg' : 'Non-veg'} /><span className="font-hand text-[19px] font-bold leading-tight text-chalk">{m.name}</span></div>
+                      <div className="chalk-text mt-1 font-chalk text-[28px] font-bold leading-none text-gold">{m.sizes.length > 1 && <span className="mr-1 font-hand text-sm font-normal text-chalkdim">from</span>}{money(m.price)}</div>
+                      {m.sizes.length > 0 && <div className="mt-1 font-hand text-[13px] text-chalkdim">{m.sizes.map((s) => s.n + ' ' + money(s.p)).join(' · ')}</div>}
+                      {!m.avail && <div className="mt-1 font-hand text-sm font-bold uppercase text-[#FF9B8A]">Sold out today</div>}
+                      {n > 0 && m.sizes.length > 0 && <div className="mt-1 font-hand text-sm font-bold text-gold">✓ {n} in your order</div>}
+                    </button>
+                    <div className="relative w-28 flex-none pb-4">
+                      <button type="button" onClick={() => openDish(m)} disabled={!m.avail} className="photo-frame block w-full overflow-hidden" aria-label={'See ' + m.name}>
+                        <div className="food-glow overflow-hidden rounded-md"><Photo d={m} className="aspect-square w-full" /></div>
+                      </button>
+                      {m.avail && (n === 0 || m.sizes.length > 0 ? (
+                        <button onClick={() => quickAdd(m)} className="absolute inset-x-2 bottom-0 h-9 rounded-lg bg-gold text-sm font-extrabold tracking-wide text-board shadow-md">ADD{m.sizes.length ? ' +' : ''}</button>
+                      ) : (
+                        <div className="absolute inset-x-2 bottom-0 flex h-9 items-center overflow-hidden rounded-lg bg-gold text-board shadow-md">
+                          <button onClick={() => quickDec(m.id)} className="h-full flex-1 text-lg font-bold" aria-label={'Less ' + m.name}>−</button>
+                          <span className="w-6 text-center font-bold tnum">{n}</span>
+                          <button onClick={() => addLine(m.id, '', 1, '')} className="h-full flex-1 text-lg font-bold" aria-label={'More ' + m.name}>+</button>
+                        </div>
+                      ))}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
 
-      <p className="mt-6 px-4 text-center text-xs text-muted">
-        <span className="vm mr-1 align-middle" aria-hidden="true" /> Veg · <span className="vm nv mr-1 align-middle" aria-hidden="true" /> Non-veg · Prices exclude {info.gstRate}% GST · Photos are for illustration · <a href="/credits" className="underline">Photo credits</a> · <a href="/privacy" className="underline">Privacy</a>
-      </p>
+      <footer className="mt-10 px-4 text-center">
+        <div className="flex items-end justify-center gap-5 text-chalkdim opacity-80">
+          <TeaGlass size={36} /><MandiPot size={42} className="text-gold" /><Dallah size={36} /><Lantern size={36} />
+        </div>
+        <p className="chalk-text mt-2 font-chalk text-3xl">Thank you · Visit again!</p>
+        <p className="mt-3 font-hand text-[13px] text-chalkdim">
+          <span className="vm mr-1 align-middle" aria-hidden="true" /> Veg · <span className="vm nv mr-1 align-middle" aria-hidden="true" /> Non-veg · Prices exclude {info.gstRate}% GST · Photos are for illustration
+        </p>
+        <p className="mt-1 font-hand text-[13px] text-chalkdim"><a href="/credits" className="underline">Photo credits</a> · <a href="/privacy" className="underline">Privacy</a></p>
+      </footer>
 
       {count > 0 && !sheet && !dish && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3">
-          <button onClick={() => setSheet(true)} className="mx-auto flex h-14 w-full max-w-xl items-center justify-between rounded-2xl bg-brand px-5 font-bold text-white">
-            <span>{count} item{count > 1 ? 's' : ''} · {money(sub)}</span><span>View order →</span>
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-dashed border-chalk/30 bg-board/95 px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+          <button onClick={() => setSheet(true)} className="mx-auto flex h-14 w-full max-w-xl items-center justify-between rounded-2xl bg-gold px-5 font-bold text-board shadow-lg">
+            <span>🛒 {count} item{count > 1 ? 's' : ''} · {money(sub)}</span><span>View order →</span>
           </button>
         </div>
       )}
 
       {dish && (
         <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/45" onClick={(e) => { if (e.target === e.currentTarget) setDish(null); }}>
-          <div role="dialog" aria-modal="true" aria-label={dish.d.name} className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white pb-[calc(16px+env(safe-area-inset-bottom))]">
+          <div role="dialog" aria-modal="true" aria-label={dish.d.name} className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-paper pb-[calc(16px+env(safe-area-inset-bottom))] text-ink">
             <div className="relative">
               <Photo d={dish.d} className="aspect-[16/10] w-full rounded-t-3xl" />
               <button onClick={() => setDish(null)} className="absolute right-3 top-3 h-9 w-9 rounded-full bg-white/90 text-xl shadow" aria-label="Close">×</button>
             </div>
             <div className="grid gap-4 p-4">
               <div>
-                <div className="flex items-center gap-2"><span className={`vm ${dish.d.veg ? '' : 'nv'}`} /><h2 className="text-xl font-bold leading-tight">{dish.d.name}</h2></div>
+                <div className="flex items-center gap-2"><span className={`vm ${dish.d.veg ? '' : 'nv'}`} /><h2 className="font-chalk text-[32px] font-bold leading-none text-brand-dark">{dish.d.name}</h2></div>
                 <div className="mt-1 text-sm text-muted">{dish.d.cat}</div>
               </div>
               {dish.d.sizes.length > 0 && (
@@ -307,9 +344,9 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
 
       {sheet && (
         <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/45" onClick={(e) => { if (e.target === e.currentTarget) setSheet(false); }}>
-          <div role="dialog" aria-modal="true" aria-label="Your order" className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
+          <div role="dialog" aria-modal="true" aria-label="Your order" className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-paper p-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-ink">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">{take ? 'Your takeaway order' : `Your order · Table ${info.table?.name || ''}`}</h2>
+              <h2 className="font-chalk text-[30px] font-bold leading-none text-brand-dark">{take ? 'Your takeaway order' : `Your order · Table ${info.table?.name || ''}`}</h2>
               <button onClick={() => setSheet(false)} className="h-9 w-9 rounded-full bg-canvas text-xl" aria-label="Close">×</button>
             </div>
             {cart.length === 0 && <p className="py-6 text-center text-muted">Your order is empty.</p>}
@@ -362,8 +399,9 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
       )}
 
       {toast && (
-        <div role="status" className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-md rounded-xl bg-ink px-4 py-3 text-center text-sm font-semibold text-white shadow-lg">{toast}</div>
+        <div role="status" className={`fixed inset-x-4 z-40 mx-auto max-w-md rounded-xl px-4 py-3 text-center text-sm font-bold shadow-lg ${sheet || dish ? 'top-[calc(12px+env(safe-area-inset-top))] bg-board text-chalk' : 'bottom-24 bg-paper text-board'}`}>{toast}</div>
       )}
     </main>
+    </div>
   );
 }

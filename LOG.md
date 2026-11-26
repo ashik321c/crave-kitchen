@@ -57,3 +57,8 @@
 - Owner guide: handover/owner-guide.html → handover/CREV-KITCHEN-Owner-Guide.pdf (5 pages, A4). Button names checked against the app.
 - 2026-11-26: owner decided to keep hosting on the developer's Vercel account (no transfer); CREV KITCHEN pays hosting via the developer. Guide updated. Developer to upgrade own Vercel account to Pro (commercial use).
 - 2026-11-26: owner confirmed permanent deletion of Neon `crev-kitchen-db` (old pre-move copy). Deleted with --disconnect-all (Neon env vars removed). Redeployed: build on Supabase, all live pages 200, data intact (0 orders, next bill B0001). Only database now: Supabase `crev-kitchen-db-supabase`.
+
+## 2026-11-26 · Customer menu redesign
+- Owner asked for a green, hand-drawn tea-shop style (inspired by Kerala chayakada menus; own artwork, no copying), then "simple, standard". Result: green chalkboard background, Caveat/Kalam handwriting (self-hosted via next/font), original SVG doodles (Doodles.tsx) per category, House specials strip, framed photos with a richer colour filter, paper-style order sheets.
+- Photo upgrade attempt via Openverse (commercial-use licences): no clearly better images for these dishes; kept current photos. Recommended owner's own photos for a premium look.
+- Checked at 375 px locally and live; no console errors.

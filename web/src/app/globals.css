@@ -17,6 +17,15 @@
   --color-ok: #2F7D4E;
   --color-ok-soft: #DDEFE3;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-chalk: var(--font-caveat), "Comic Sans MS", cursive;
+  --font-hand: var(--font-kalam), "Comic Sans MS", cursive;
+  /* Customer menu chalk-board palette */
+  --color-board: #1C3527;
+  --color-board-2: #24432F;
+  --color-chalk: #F3EEDF;
+  --color-chalkdim: #B9C7B5;
+  --color-gold: #F2C14E;
+  --color-paper: #FBF6EA;
 }
 
 html, body { background: var(--color-canvas); color: var(--color-ink); }
@@ -29,3 +38,29 @@ html, body { background: var(--color-canvas); color: var(--color-ink); }
   .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* Chalk-board background: deep green slate with soft chalk dust and a darker edge. */
+.board {
+  background-color: var(--color-board);
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1.2px),
+    radial-gradient(ellipse at 15% 0%, rgba(255, 255, 255, 0.09), transparent 45%),
+    radial-gradient(ellipse at 90% 35%, rgba(255, 255, 255, 0.05), transparent 40%),
+    radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.35), transparent 60%);
+  background-size: 4px 4px, 100% 100%, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+  color: var(--color-chalk);
+}
+.chalk-text { text-shadow: 0 0 1px rgba(243, 238, 223, 0.55), 0 0 6px rgba(243, 238, 223, 0.12); }
+.board .vm { background: #fff; border-radius: 3px; box-shadow: 0 0 0 1.5px #fff; }
+.board input::placeholder { color: var(--color-chalkdim); opacity: 0.85; }
+/* Photo frame: thin cream border, soft shadow. */
+.photo-frame { position: relative; padding: 3px; background: var(--color-paper); border-radius: 12px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35); }
+.photo-frame img, .photo-frame > div { border-radius: 9px; }
+/* Food photos: a touch warmer and richer so mixed photos look like one set. */
+.food-photo { filter: saturate(1.15) contrast(1.06) brightness(1.03); }
+.food-glow { position: relative; }
+.food-glow::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(ellipse at 50% 35%, transparent 55%, rgba(0, 0, 0, 0.28)); pointer-events: none; }
+/* Faint chalk doodles scattered across the board. */
+.doodle-wall { position: fixed; inset: 0; pointer-events: none; opacity: 0.07; z-index: 0; }
+.chalk-sign { background: var(--color-gold); color: var(--color-board); border-radius: 6px; }
