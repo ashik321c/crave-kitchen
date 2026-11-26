@@ -56,3 +56,4 @@
 - Added customer privacy notice (/privacy) + links on the customer menu and checkout.
 - Owner guide: handover/owner-guide.html → handover/CREV-KITCHEN-Owner-Guide.pdf (5 pages, A4). Button names checked against the app.
 - 2026-11-26: owner decided to keep hosting on the developer's Vercel account (no transfer); CREV KITCHEN pays hosting via the developer. Guide updated. Developer to upgrade own Vercel account to Pro (commercial use).
+- 2026-11-26: owner confirmed permanent deletion of Neon `crev-kitchen-db` (old pre-move copy). Deleted with --disconnect-all (Neon env vars removed). Redeployed: build on Supabase, all live pages 200, data intact (0 orders, next bill B0001). Only database now: Supabase `crev-kitchen-db-supabase`.

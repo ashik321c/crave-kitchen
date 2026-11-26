@@ -22,5 +22,5 @@ Data is saved in that browser. Export a backup daily: Settings → Export backup
 | Photo credits | https://crev-kitchen.vercel.app/credits |
 
 - Hosting: Vercel project `crev-kitchen` (functions in Singapore, sin1).
-- Database: Supabase `crev-kitchen-db-supabase` (Singapore, free plan) via Vercel Marketplace → Vercel → crev-kitchen → Storage → Open in Supabase. Neon `crev-kitchen-db` kept as a backup only.
+- Database: Supabase `crev-kitchen-db-supabase` (Singapore, free plan) via Vercel Marketplace → Vercel → crev-kitchen → Storage → Open in Supabase.
 - Menu: 46 Arabian / Kuzhimandi-style dishes, 9 categories, Quarter/Half/Full and Small/Medium/Large sizes, 43 photos.
