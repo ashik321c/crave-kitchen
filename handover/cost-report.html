@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CREV KITCHEN – Cost Report</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root { --brand:#1D5A3B; --soft:#DCEADF; --ink:#13241A; --muted:#5A6B60; --line:#D3DDD5; --gold:#B7861B; --goldbg:#FBF1D9; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); font-size: 11pt; line-height: 1.5; margin: 0; }
+  .cover { display:flex; align-items:center; gap:14px; border-bottom:3px solid var(--brand); padding-bottom:12px; margin-bottom:14px; }
+  .logo { width:50px; height:50px; border-radius:12px; background:var(--brand); color:#fff; font-weight:800; font-size:19px; display:grid; place-items:center; }
+  h1 { margin:0; font-size:21pt; letter-spacing:.03em; }
+  .sub { color:var(--muted); }
+  h2 { font-size:13.5pt; color:var(--brand); margin:18px 0 6px; padding-top:4px; border-top:1px solid var(--line); break-after: avoid; }
+  p { margin: 4px 0 8px; }
+  ul { margin: 4px 0 8px; padding-left: 20px; } li { margin: 2px 0; }
+  table { width:100%; border-collapse: collapse; margin: 6px 0 10px; font-size:10.3pt; break-inside: avoid; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align: top; }
+  th { background: var(--soft); }
+  td.n, th.n { text-align:right; white-space:nowrap; }
+  tr.total td { font-weight:800; background:#F2F7F3; }
+  .big { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin: 8px 0 12px; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#F7FAF7; break-inside: avoid; }
+  .card .k { font-size:9.5pt; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .card .v { font-size:18pt; font-weight:800; color:var(--brand); line-height:1.15; margin-top:2px; }
+  .card .s { font-size:9.5pt; color:var(--muted); }
+  .note { border:1px solid #EBD39A; background:var(--goldbg); border-radius:10px; padding:9px 12px; margin:8px 0 12px; font-size:10pt; break-inside: avoid; }
+  .free { color:var(--brand); font-weight:700; }
+  .foot { margin-top:18px; color:var(--muted); font-size:9pt; border-top:1px solid var(--line); padding-top:8px; }
+  .page { break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="logo">CK</div>
+  <div>
+    <h1>CREV KITCHEN — Cost Report</h1>
+    <div class="sub">What the order system costs to run, and what each cost is for · 26 November 2026</div>
+  </div>
+</div>
+
+<div class="big">
+  <div class="card"><div class="k">Monthly running cost</div><div class="v">≈ ₹1,760</div><div class="s">US$20 · Vercel Pro hosting</div></div>
+  <div class="card"><div class="k">Yearly running cost</div><div class="v">≈ ₹21,000</div><div class="s">US$240 per year</div></div>
+  <div class="card"><div class="k">Database, photos, fonts</div><div class="v free">₹0</div><div class="s">Free plans and open licences</div></div>
+</div>
+
+<div class="note"><b>Exchange rate:</b> rupee amounts use about <b>₹88 per US$1</b> and are rounded. Your bank may add a foreign-transaction fee (often 2–3.5%) and GST on foreign services. Check your card statement for the exact amount. Prices are from the providers' websites in November 2026 and can change.</div>
+
+<h2>1. Running costs now (every month)</h2>
+<table>
+  <tr><th style="width:26%">Item</th><th>What it is for</th><th class="n">US$ / month</th><th class="n">≈ ₹ / month</th></tr>
+  <tr><td><b>Vercel Pro</b><br><span class="sub">hosting</span></td><td>Runs the website and the order system 24 hours a day: staff screens, customer QR menu, takeaway orders, kitchen screen. Includes the web address <i>crev-kitchen.vercel.app</i>, secure HTTPS, and enough capacity for one restaurant. Required because the free plan does not allow business use.</td><td class="n">20.00</td><td class="n">1,760</td></tr>
+  <tr><td><b>Supabase Free</b><br><span class="sub">database</span></td><td>Stores the menu, prices, photos you upload, tables and QR codes, staff and PINs, every bill and the activity log. The free plan (500 MB) is enough for one restaurant for years.</td><td class="n">0.00</td><td class="n free">0</td></tr>
+  <tr><td><b>Sample dish photos</b></td><td>43 demo photos from Wikimedia Commons under open licences (credit page at /credits). Replace them with your own photos at no cost.</td><td class="n">0.00</td><td class="n free">0</td></tr>
+  <tr><td><b>Fonts and drawings</b></td><td>Handwriting fonts (Google Fonts, free licence) and the chalk doodles (drawn for this project).</td><td class="n">0.00</td><td class="n free">0</td></tr>
+  <tr class="total"><td colspan="2">Total running cost</td><td class="n">20.00</td><td class="n">≈ 1,760</td></tr>
+</table>
+<p><b>Per year:</b> about <b>US$240 ≈ ₹21,000</b>, before bank fees.</p>
+
+<h2>2. Safety limit on extra usage</h2>
+<p>Vercel Pro includes a monthly usage allowance. Only very high traffic (far more than one restaurant) goes over it. New Pro accounts allow up to <b>US$200</b> of extra usage by default. We recommend setting the limit to <b>US$10–20</b> in <i>Vercel → Settings → Billing → Spend Management</i>, so there can never be a surprise bill. Normal use for CREV KITCHEN: <b>US$0 extra</b>.</p>
+
+<h2>3. Optional costs (only if you want them)</h2>
+<table>
+  <tr><th style="width:26%">Item</th><th>What it is for</th><th class="n">Approx. cost</th></tr>
+  <tr><td><b>Supabase Pro</b></td><td>Automatic daily database backups and no pausing. Useful once the restaurant depends on it every day. Until then, use <i>Settings → Export backup</i> once a week (free).</td><td class="n">US$25 / month<br>≈ ₹2,200</td></tr>
+  <tr><td><b>Own web address</b><br><span class="sub">e.g. crevkitchen.in</span></td><td>A short, branded address instead of crev-kitchen.vercel.app. Bought from a domain seller and connected in Vercel → Domains.</td><td class="n">≈ ₹800–1,500<br>per year</td></tr>
+  <tr><td><b>Food photography</b></td><td>Professional photos of the real dishes for a premium menu. Phone photos in daylight cost nothing.</td><td class="n">One-time,<br>get local quotes</td></tr>
+</table>
+
+<h2 class="page">4. Equipment at the restaurant (one-time, if not already there)</h2>
+<p>The system runs in a web browser, so the restaurant can use devices it already has. Typical items:</p>
+<table>
+  <tr><th style="width:30%">Device</th><th>What it is for</th><th class="n">Approx. price</th></tr>
+  <tr><td>80 mm thermal printer</td><td>Prints bills and kitchen tickets (KOT).</td><td class="n">≈ ₹4,000–8,000</td></tr>
+  <tr><td>Tablet (kitchen)</td><td>Kitchen display: new orders, preparing, ready.</td><td class="n">≈ ₹10,000–15,000</td></tr>
+  <tr><td>Waiters’ phones</td><td>Taking orders at tables. Staff can use their own phones.</td><td class="n">₹0 (existing)</td></tr>
+  <tr><td>Counter computer or laptop</td><td>Cashier screen (POS), reports, printing.</td><td class="n">Existing</td></tr>
+  <tr><td>Wi-Fi / internet</td><td>Needed for all screens and customer QR orders.</td><td class="n">Existing plan</td></tr>
+  <tr><td>QR card printing</td><td>14 table cards plus 1 door/menu card. Print at a local shop, lamination optional.</td><td class="n">≈ ₹200–500</td></tr>
+</table>
+<p class="sub">Equipment prices are rough market ranges in India. Brand and shop change the price.</p>
+
+<h2>5. Who pays what</h2>
+<table>
+  <tr><th style="width:34%">Cost</th><th>Paid by</th></tr>
+  <tr><td>Vercel Pro hosting (US$20 / month)</td><td>Paid by the developer on the developer’s account, <b>billed to CREV KITCHEN</b>.</td></tr>
+  <tr><td>Supabase database</td><td>Free plan, nothing to pay. If upgraded to Pro later, billed to CREV KITCHEN the same way.</td></tr>
+  <tr><td>Domain, photographer, equipment</td><td>CREV KITCHEN, only if chosen.</td></tr>
+  <tr><td>Support until 26 February 2027</td><td>Included (developer: Ashik Jubair, +91 96335 23554).</td></tr>
+</table>
+
+<h2>6. What CREV KITCHEN gets for this cost</h2>
+<ul>
+  <li>Staff screens: Dashboard, POS, Waiter, Kitchen display, Tables, Daily collection, Reports, Settings.</li>
+  <li>Customer QR ordering at 14 tables, plus a takeaway menu link with live order status.</li>
+  <li>46-dish Arabian / Kuzhimandi menu with Quarter/Half/Full and Small/Medium/Large sizes and photos.</li>
+  <li>GST bills, kitchen tickets, staff PIN logins with roles, and an activity log of every action.</li>
+  <li>Secure hosting with HTTPS, a database in Singapore, and backups you can export.</li>
+</ul>
+
+<div class="foot">CREV KITCHEN order system · Cost report · Prices from vercel.com/pricing and the Supabase plan list (November 2026); rupee amounts approximate at ₹88/US$ and rounded. Not tax or financial advice.</div>
+</body>
+</html>
