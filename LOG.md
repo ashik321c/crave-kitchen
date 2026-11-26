@@ -55,3 +55,4 @@
 - Owner confirmed bills B0001–B0011 (Nov 20–21) were tests. Private backup saved to backups/ (gitignored, PIN hashes removed), then erased via the app's "Erase sales data" (14 orders removed, counters 0, audit entry written). Menu 46, tables 14, staff unchanged.
 - Added customer privacy notice (/privacy) + links on the customer menu and checkout.
 - Owner guide: handover/owner-guide.html → handover/CREV-KITCHEN-Owner-Guide.pdf (5 pages, A4). Button names checked against the app.
+- 2026-11-26: owner decided to keep hosting on the developer's Vercel account (no transfer); CREV KITCHEN pays hosting via the developer. Guide updated. Developer to upgrade own Vercel account to Pro (commercial use).
