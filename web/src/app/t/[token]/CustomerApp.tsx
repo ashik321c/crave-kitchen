@@ -253,7 +253,7 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
       </ul>
 
       <p className="mt-6 px-4 text-center text-xs text-muted">
-        <span className="vm mr-1 align-middle" aria-hidden="true" /> Veg · <span className="vm nv mr-1 align-middle" aria-hidden="true" /> Non-veg · Prices exclude {info.gstRate}% GST · Photos are for illustration · <a href="/credits" className="underline">Photo credits</a>
+        <span className="vm mr-1 align-middle" aria-hidden="true" /> Veg · <span className="vm nv mr-1 align-middle" aria-hidden="true" /> Non-veg · Prices exclude {info.gstRate}% GST · Photos are for illustration · <a href="/credits" className="underline">Photo credits</a> · <a href="/privacy" className="underline">Privacy</a>
       </p>
 
       {count > 0 && !sheet && !dish && (
@@ -354,6 +354,7 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
               <div className="flex justify-between text-muted"><span>GST {info.gstRate}%</span><span>{money(tax)}</span></div>
               <div className="mt-1 flex justify-between border-t border-dashed border-line pt-2 text-lg font-extrabold"><span>Total</span><span>{money(sub + tax)}</span></div>
               <p className="text-xs text-muted">{take ? 'You pay when you pick up your order.' : 'You pay at the counter or to your waiter after your meal.'}</p>
+              <p className="text-xs text-muted">{take ? 'We use your name and number only for this order. ' : ''}<a href="/privacy" className="underline">Privacy notice</a></p>
             </div>
             <button disabled={!cart.length || sending} onClick={send} className="mt-4 h-14 w-full rounded-2xl bg-brand text-lg font-bold text-white disabled:opacity-50">{sending ? 'Sending…' : take ? 'Send takeaway order' : 'Send order to kitchen'}</button>
           </div>

@@ -50,3 +50,8 @@
 - Deployed: runtime uses SB_POSTGRES_URL (transaction pooler) with strict TLS pinned to Supabase Root 2021 CA. Live test: order written to Supabase, absent from Neon. Neon kept as backup (owner decides removal).
 - Leftover Secret vars SUPABASE_DATABASE_URL (example value) and MOVE_FROM_NEON need human approval to delete; code ignores them (SB_ vars take priority; move script skips when Supabase has staff).
 - 2026-11-20 M-final (v3): owner chose to keep the Vercel-made Supabase. Final live checks all pass (health, staff, menu, credits, photos, QR sheet guarded, HSTS + frame DENY). Production deployment crev-kitchen-i2h4rxsgc → crev-kitchen.vercel.app.
+
+## 2026-11-26 · Handover pack (selling to CREV KITCHEN only)
+- Owner confirmed bills B0001–B0011 (Nov 20–21) were tests. Private backup saved to backups/ (gitignored, PIN hashes removed), then erased via the app's "Erase sales data" (14 orders removed, counters 0, audit entry written). Menu 46, tables 14, staff unchanged.
+- Added customer privacy notice (/privacy) + links on the customer menu and checkout.
+- Owner guide: handover/owner-guide.html → handover/CREV-KITCHEN-Owner-Guide.pdf (5 pages, A4). Button names checked against the app.

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CREV KITCHEN – Owner Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root { --brand:#1D5A3B; --soft:#DCEADF; --ink:#13241A; --muted:#5A6B60; --line:#D3DDD5; --warn:#A2650E; --warnbg:#F7EBD3; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); font-size: 11.5pt; line-height: 1.5; margin: 0; background:#fff; }
+  .cover { display:flex; align-items:center; gap:14px; border-bottom:3px solid var(--brand); padding-bottom:12px; margin-bottom:14px; }
+  .logo { width:52px; height:52px; border-radius:12px; background:var(--brand); color:#fff; font-weight:800; font-size:20px; display:grid; place-items:center; }
+  h1 { margin:0; font-size:22pt; letter-spacing:.04em; }
+  .sub { color:var(--muted); margin-top:2px; }
+  h2 { font-size:14pt; color:var(--brand); margin:20px 0 6px; padding-top:4px; border-top:1px solid var(--line); break-after: avoid; }
+  h3 { font-size:11.5pt; margin:12px 0 4px; break-after: avoid; }
+  p { margin: 4px 0 8px; }
+  ol, ul { margin: 4px 0 8px; padding-left: 22px; }
+  li { margin: 2px 0; }
+  table { width:100%; border-collapse: collapse; margin: 6px 0 10px; font-size:10.5pt; break-inside: avoid; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align: top; }
+  th { background: var(--soft); }
+  .box { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0 12px; background:#F7FAF7; break-inside: avoid; }
+  .warn { border-color:#E9C98F; background: var(--warnbg); }
+  .warn b:first-child { color: var(--warn); }
+  .url { font-family: ui-monospace, Menlo, monospace; font-size:10.5pt; color: var(--brand); font-weight:600; }
+  .btn { display:inline-block; border:1px solid var(--line); border-radius:6px; padding:0 6px; font-weight:600; background:#fff; white-space:nowrap; }
+  .yes { color: var(--brand); font-weight:700; }
+  .no { color: #B9C3BC; }
+  .foot { margin-top:22px; color:var(--muted); font-size:9.5pt; border-top:1px solid var(--line); padding-top:8px; }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .page { break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="logo">CK</div>
+  <div>
+    <h1>CREV KITCHEN</h1>
+    <div class="sub">Owner guide · restaurant order system · version 3 · November 2026</div>
+  </div>
+</div>
+
+<div class="box">
+  <b>Your links</b>
+  <table>
+    <tr><th style="width:38%">What</th><th>Address</th></tr>
+    <tr><td>Staff login (owner, cashier, waiter, kitchen)</td><td class="url">crev-kitchen.vercel.app/staff</td></tr>
+    <tr><td>Customer menu &amp; takeaway (share on WhatsApp / Instagram)</td><td class="url">crev-kitchen.vercel.app/menu</td></tr>
+    <tr><td>Print table QR cards (log in as Owner first)</td><td class="url">crev-kitchen.vercel.app/qr</td></tr>
+  </table>
+  Works on any phone, tablet or computer with internet. Nothing to install. Tip: on the kitchen tablet and counter computer, add the staff link to the home screen or bookmarks.
+</div>
+
+<h2>1. First login: do this today</h2>
+<ol>
+  <li>Open <span class="url">crev-kitchen.vercel.app/staff</span>.</li>
+  <li>Tap <b>Owner</b> and type the temporary PIN you were given, then tap <span class="btn">OK</span>.</li>
+  <li>Go to <b>Settings</b> → <b>Staff &amp; PINs</b> → <span class="btn">Manage staff</span>.</li>
+  <li>Next to <b>Owner</b>, tap <span class="btn">New PIN</span> and choose a 4–6 digit PIN that only you know. Do not use 0000, 1234 or your birthday.</li>
+</ol>
+<div class="box warn"><b>Important:</b> the Owner PIN can change prices, see all sales and erase data. Never share it. After 5 wrong PINs, that account locks for 5 minutes.</div>
+
+<h2>2. Add your staff</h2>
+<p><b>Settings</b> → <b>Staff &amp; PINs</b> → <span class="btn">Manage staff</span> → type a name, choose a role and a PIN → <span class="btn">Add staff</span>. Give every person their own PIN, so the activity log shows who did what.</p>
+<table>
+  <tr><th>What they can do</th><th>Waiter</th><th>Kitchen</th><th>Cashier</th><th>Manager</th></tr>
+  <tr><td>Take orders, add dishes to a bill</td><td class="yes">✓</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+  <tr><td>Accept / reject customer QR orders</td><td class="yes">✓</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+  <tr><td>Kitchen screen: start preparing, mark ready</td><td class="no">–</td><td class="yes">✓</td><td class="no">–</td><td class="yes">✓</td></tr>
+  <tr><td>Mark served / picked up</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+  <tr><td>Mark a dish sold out</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+  <tr><td>Give discounts, settle bills (Cash / Card / UPI)</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+  <tr><td>Cancel a bill</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+  <tr><td>Prices, menu, photos, staff, reports, backups</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+</table>
+<p>When someone leaves, tap <span class="btn">Turn off</span> next to their name. Their past bills stay in the records.</p>
+
+<h2>3. Restaurant details on bills</h2>
+<p><b>Settings</b> → <b>Restaurant profile</b>: enter the address, phone, <b>GSTIN</b> and GST rate (5% is set now) → <span class="btn">Save profile</span>. These print on every bill and kitchen ticket.</p>
+
+<h2>4. Menu, prices, sizes and photos</h2>
+<p>Everything is in <b>Settings</b> → <b>Menu</b>. Changes reach every phone and the customer menu within a few seconds. Past bills keep the price they were sold at.</p>
+<ul>
+  <li><b>Price</b>: type the new price in the box next to the dish.</li>
+  <li><b>Sold out today</b>: switch the dish off. Customers see “Sold out” and cannot order it. Switch it back on tomorrow.</li>
+  <li><b>Sizes</b>: tap <span class="btn">Sizes</span>. Fill <b>one</b> group: <b>Quarter / Half / Full</b> (mandi, grills) or <b>Small / Medium / Large</b> (drinks). Leave a size empty to hide it. Leave all empty for one price.</li>
+  <li><b>Photo</b>: tap <span class="btn">Photo</span> → choose from the camera or gallery. The photo is made smaller automatically. Tip: bright light, close-up, plate on a plain table.</li>
+  <li><b>New dish</b>: fill in <b>Add a dish</b> (name, price, category, veg / non-veg) → <span class="btn">Add dish</span>.</li>
+</ul>
+<div class="box">The 46 dishes and photos now are a <b>starting menu</b>. Check every price and replace the sample photos with photos of your own food before opening.</div>
+
+<h2>5. QR codes for tables and the door</h2>
+<ol>
+  <li>Log in as Owner, then open <span class="url">crev-kitchen.vercel.app/qr</span> (or <b>Settings</b> → <span class="btn">Print table QR codes</span>).</li>
+  <li>Tap <span class="btn">Print QR cards</span>. Each table gets its own card (A1–A8, B1–B4, G1–G2). Put the right card on each table.</li>
+  <li>The <b>“Our menu”</b> card at the top is for the door, counter, WhatsApp and Instagram. People can view the menu and order <b>takeaway</b>.</li>
+</ol>
+<p>Table codes are secret links. A card from table A3 can only order for A3.</p>
+
+<h2 class="page">6. A normal day</h2>
+<h3>Waiter (phone)</h3>
+<ol>
+  <li><b>Waiter</b> → choose the table (green = free) → tap dishes → pick the size if asked → <span class="btn">Review</span> → add notes like “less spicy” → <span class="btn">Send to kitchen</span>.</li>
+  <li>More dishes later: tap the busy table (amber/red) → add dishes. The kitchen gets a new ticket for only the new dishes.</li>
+  <li>When the kitchen marks food <b>Ready</b>, the waiter sees “Ready to serve” → serve → <span class="btn">Mark served</span>.</li>
+</ol>
+<h3>Customer orders (table QR and takeaway)</h3>
+<ol>
+  <li>A green bar appears on staff screens: “customer QR order waiting for approval”.</li>
+  <li>Tap <span class="btn">Review</span> → check it → <span class="btn">Accept &amp; send to kitchen</span> (or <span class="btn">Reject</span> for a prank or mistake).</li>
+  <li>Table orders join that table’s bill. Takeaway orders open a new takeaway bill showing the customer’s name and phone. The customer’s phone shows “Being prepared” and then “Ready for pickup”.</li>
+</ol>
+<h3>Kitchen (tablet)</h3>
+<p><b>Kitchen</b> shows every ticket. Tap a dish to tick it. Tap <span class="btn">Start preparing</span> → <span class="btn">Mark ready</span>. Tickets turn amber after 10 minutes and red after 20.</p>
+<h3>Cashier (counter)</h3>
+<p><b>POS</b> for counter orders. To get paid: open the bill (POS, Tables or Dashboard) → choose <b>Cash</b>, <b>Card</b> or <b>UPI</b> → <span class="btn">Settle</span> → the receipt prints. Settled bills are locked and cannot be changed.</p>
+
+<h2>7. End of day</h2>
+<ul>
+  <li><b>Collection</b>: today’s money by Cash / Card / UPI, every bill, <b>Print Z-report</b> and <b>Export CSV</b> for your accountant.</li>
+  <li><b>Reports</b>: sales by day and hour, best-selling dishes and categories.</li>
+  <li><b>Backup (once a week)</b>: <b>Settings</b> → <span class="btn">Export backup (JSON)</span>. Keep the file on your computer or Google Drive.</li>
+</ul>
+
+<h2>8. If something goes wrong</h2>
+<table>
+  <tr><th style="width:36%">Problem</th><th>What to do</th></tr>
+  <tr><td>Screen says offline / orders not sending</td><td>Check the Wi-Fi or mobile data. Orders are not lost. Send again when the connection is back. Keep a paper pad for long internet cuts.</td></tr>
+  <tr><td>A staff member forgot their PIN</td><td>Owner: Settings → Staff &amp; PINs → <span class="btn">New PIN</span> for that person.</td></tr>
+  <tr><td>Account locked</td><td>Wait 5 minutes, then try again with the correct PIN.</td></tr>
+  <tr><td>Wrong dish sent</td><td>Manager can cancel an open bill (bill → <span class="btn">Cancel order</span>), then take a new order.</td></tr>
+  <tr><td>Printer prints too small or wide</td><td>In the print window choose the thermal printer, paper 80 mm, margins “None”, scale 100%.</td></tr>
+  <tr><td>Bill numbers or totals look wrong</td><td>Settings → Integrity check → <span class="btn">Run check</span>. It recalculates every bill.</td></tr>
+</table>
+
+<h2>9. Where your data is kept</h2>
+<div class="two">
+  <div class="box"><b>Website</b><br>Hosted on <b>Vercel</b>, project <i>crev-kitchen</i> (Singapore).</div>
+  <div class="box"><b>Database</b><br><b>Supabase</b>, <i>crev-kitchen-db-supabase</i> (Singapore). Open it from Vercel → Storage.</div>
+</div>
+<p>Customer names and phone numbers are used only for orders. The customer privacy notice is at <span class="url">crev-kitchen.vercel.app/privacy</span>. Only staff with a PIN can see orders.</p>
+
+<div class="box">
+  <b>Support</b><br>
+  Developer: ______________________________ &nbsp; Phone / WhatsApp: ______________________<br>
+  Support included until: ____________________ &nbsp; Hosting paid by: ______________________
+</div>
+
+<div class="foot">CREV KITCHEN order system · Owner guide v3 · Keep this guide with your restaurant documents. Do not write PINs on this paper.</div>
+</body>
+</html>
