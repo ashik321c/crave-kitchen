@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CREV KITCHEN – Setup Guide</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 16mm; }
+  :root { --brand:#1D5A3B; --soft:#DCEADF; --ink:#13241A; --muted:#5A6B60; --line:#D3DDD5; --warnbg:#FBF1D9; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); font-size: 10.8pt; line-height: 1.5; margin: 0; }
+  .cover { display:flex; align-items:center; gap:14px; border-bottom:3px solid var(--brand); padding-bottom:10px; margin-bottom:12px; }
+  .logo { width:48px; height:48px; border-radius:12px; background:var(--brand); color:#fff; font-weight:800; font-size:18px; display:grid; place-items:center; }
+  h1 { margin:0; font-size:20pt; } .sub { color:var(--muted); }
+  h2 { font-size:13pt; color:var(--brand); margin:16px 0 6px; padding-top:4px; border-top:1px solid var(--line); break-after: avoid; }
+  h3 { font-size:11pt; margin:10px 0 4px; break-after: avoid; }
+  table { width:100%; border-collapse: collapse; margin: 6px 0 10px; }
+  tr { break-inside: avoid; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align: top; }
+  th { background: var(--soft); }
+  td.n, th.n { text-align:right; white-space:nowrap; }
+  tr.total td { font-weight:800; background:#F2F7F3; }
+  ol, ul { margin: 4px 0 8px; padding-left: 20px; } li { margin: 2px 0; }
+  .big { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin: 8px 0 10px; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#F7FAF7; break-inside: avoid; }
+  .card .k { font-size:9pt; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .card .v { font-size:17pt; font-weight:800; color:var(--brand); line-height:1.15; margin-top:2px; }
+  .card .s { font-size:9pt; color:var(--muted); }
+  .note { border:1px solid #EBD39A; background:var(--warnbg); border-radius:10px; padding:8px 12px; margin:8px 0; break-inside: avoid; font-size:10pt; }
+  .url { font-family: ui-monospace, Menlo, monospace; font-size:10pt; color: var(--brand); font-weight:600; }
+  .btn { display:inline-block; border:1px solid var(--line); border-radius:6px; padding:0 6px; font-weight:600; background:#fff; white-space:nowrap; }
+  .page { break-before: page; }
+  .foot { margin-top:16px; color:var(--muted); font-size:9pt; border-top:1px solid var(--line); padding-top:6px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="logo">CK</div>
+  <div><h1>Setup Guide</h1><div class="sub">How to put the CREV KITCHEN order system live in the restaurant · for the developer (Ashik Jubair) · 19 December 2026</div></div>
+</div>
+
+<p>The system is a <b>website</b>. Nothing is installed: every phone, tablet and computer opens the same link, and staff log in with their own PIN. Orders move between screens in a few seconds over the internet.</p>
+
+<h2>1. What you spend to go live</h2>
+<div class="big">
+  <div class="card"><div class="k">On go-live day</div><div class="v">≈ ₹2,810</div><div class="s">First hosting month + domain</div></div>
+  <div class="card"><div class="k">First full year</div><div class="v">≈ ₹22,170</div><div class="s">12 months hosting + domain</div></div>
+  <div class="card"><div class="k">Client pays you</div><div class="v">₹30,000</div><div class="s">One payment (quotation)</div></div>
+</div>
+<table>
+  <tr><th>Item</th><th>What it is for</th><th class="n">US$</th><th class="n">≈ ₹</th><th>When</th></tr>
+  <tr><td><b>Vercel Pro</b></td><td>Hosting: runs the website for staff and customers, 24 hours a day</td><td class="n">20 / month</td><td class="n">1,760 / month</td><td>Monthly, from the day you upgrade</td></tr>
+  <tr><td><b>Domain</b> crevkitchen.com</td><td>The restaurant’s own web address (available on 19 Dec 2026)</td><td class="n">11.90 / year</td><td class="n">1,050 / year</td><td>Once a year</td></tr>
+  <tr><td><b>Supabase</b></td><td>Database (menu, bills, staff). Free plan, kept awake daily</td><td class="n">0</td><td class="n">0</td><td>—</td></tr>
+  <tr class="total"><td colspan="2">Go-live day (first month + domain)</td><td class="n">31.90</td><td class="n">≈ 2,810</td><td></td></tr>
+  <tr class="total"><td colspan="2">First year (12 months + domain)</td><td class="n">251.90</td><td class="n">≈ 22,170</td><td></td></tr>
+</table>
+<p class="sub">Prices from Vercel on 19 Dec 2026, at about ₹88 per US$1. Your bank may add a foreign-card fee (often 2–3.5%). QR card printing (≈ ₹200–500) and hardware (printer, tablet) are the restaurant’s cost. <b>Your profit for the first year ≈ ₹30,000 − ₹22,170 ≈ ₹7,800.</b> From year 2 the client pays the renewal (≈ ₹23,000).</p>
+
+<h2>2. At home, before setup day</h2>
+<h3>A. Upgrade hosting to Vercel Pro (after the client agrees)</h3>
+<ol>
+  <li>Log in at <span class="url">vercel.com</span> as yourself (ashikjubair8-6566).</li>
+  <li>Top left: choose the team <b>“ashikjubair8-6566’s projects”</b>.</li>
+  <li><b>Settings → Billing → Upgrade</b> to Pro, then enter your card and confirm.</li>
+  <li><b>Settings → Billing → Spend Management</b>: set the limit to <b>US$10–20</b>, so there is never a surprise bill.</li>
+</ol>
+<h3>B. Buy and connect the domain</h3>
+<ol>
+  <li>Vercel → <b>Domains → Buy</b> → <i>crevkitchen.com</i> → pay US$11.90.</li>
+  <li>Open project <b>crev-kitchen → Settings → Domains → Add</b> → <i>crevkitchen.com</i>.</li>
+  <li><b>Message Claude:</b> “domain bought”. Claude points the QR codes at the new address <b>before you print them</b>. The old address crev-kitchen.vercel.app keeps working too.</li>
+</ol>
+<h3>C. Practise once (20 minutes)</h3>
+<ol>
+  <li>Laptop: open <span class="url">/staff</span> and log in as Owner (PIN 0000). This is the cashier screen.</li>
+  <li>Second phone or tab: log in again. This plays the kitchen.</li>
+  <li>Your phone: open <span class="url">/menu</span>, order something for takeaway → Accept it → kitchen Start preparing → Mark ready → Picked up → Settle (UPI).</li>
+  <li>When you are done: <b>Settings → Erase sales data</b>, so the restaurant starts at bill B0001.</li>
+</ol>
+<h3>D. Bring on setup day</h3>
+<ul>
+  <li>Your laptop and phone, a phone charger, the printed <b>Owner guide</b> and <b>Quotation</b> (2 copies, one to sign).</li>
+  <li>The QR cards printed (from <span class="url">/qr</span>, at a print shop, laminated if possible), or the PDF to print there.</li>
+</ul>
+
+<h2 class="page">3. Devices at the restaurant</h2>
+<table>
+  <tr><th>Device</th><th>Who</th><th>What to do on it</th></tr>
+  <tr><td>Counter computer / laptop + 80 mm thermal printer</td><td>Cashier, Owner</td><td>Open the staff link, bookmark it, set the thermal printer as the default printer.</td></tr>
+  <tr><td>Tablet (or an old phone) in the kitchen</td><td>Cook</td><td>Open the staff link → log in as Kitchen → browser menu → <b>Add to Home screen</b>. Keep it plugged in, with the screen timeout set long.</td></tr>
+  <tr><td>Waiters’ own phones</td><td>Waiters</td><td>Open the staff link → log in → Add to Home screen.</td></tr>
+  <tr><td>Wi-Fi</td><td>Everyone</td><td>Every device must be on the internet. Write the Wi-Fi name near the counter.</td></tr>
+</table>
+
+<h2>4. Setup day, step by step (about 2 hours)</h2>
+<table>
+  <tr><th style="width:26px">#</th><th>Step</th><th style="width:31%">Where</th></tr>
+  <tr><td>1</td><td>Connect every device to Wi-Fi and open the staff link</td><td><span class="url">crevkitchen.com/staff</span> (or crev-kitchen.vercel.app/staff)</td></tr>
+  <tr><td>2</td><td>Owner logs in with 0000 and <b>changes the PIN themselves</b>. Never write it down for them.</td><td>Settings → Staff &amp; PINs → New PIN</td></tr>
+  <tr><td>3</td><td>Address, phone, <b>GSTIN</b>, GST rate (5%)</td><td>Settings → Restaurant profile → Save</td></tr>
+  <tr><td>4</td><td>Add every staff member with a role and their own PIN</td><td>Settings → Staff &amp; PINs → Add staff</td></tr>
+  <tr><td>5</td><td>Go through every price and size with the owner; switch off dishes they do not sell</td><td>Settings → Menu</td></tr>
+  <tr><td>6</td><td>Place each QR card on its table (A1 on table A1, and so on); the “Our menu” card at the door/counter</td><td>Tables</td></tr>
+  <tr><td>7</td><td>Print one test bill and one kitchen ticket (paper 80 mm, margins None, scale 100%)</td><td>Counter computer</td></tr>
+  <tr><td>8</td><td>Full test: scan a table QR → order → Accept → kitchen → served → settle</td><td>All screens</td></tr>
+  <tr><td>9</td><td><b>Erase the test</b> so the first real bill is B0001</td><td>Settings → Erase sales data</td></tr>
+  <tr><td>10</td><td>Train the staff (next section)</td><td>—</td></tr>
+  <tr><td>11</td><td>Sign the quotation, <b>collect ₹30,000</b>, hand over the Owner guide</td><td>—</td></tr>
+</table>
+
+<h2>5. Staff training (15 minutes each)</h2>
+<table>
+  <tr><th style="width:18%">Role</th><th>Show them</th></tr>
+  <tr><td><b>Waiter</b></td><td>Log in → <b>Waiter</b> → tap a free (green) table → tap dishes, choose the size → Review → Send. For customer QR orders: the green bar → <span class="btn">Review</span> → <span class="btn">Accept</span>. When food is ready: <span class="btn">Mark served</span>.</td></tr>
+  <tr><td><b>Kitchen</b></td><td>Log in → <b>Kitchen</b>. New tickets appear by themselves. Tap a dish to tick it, then <span class="btn">Start preparing</span> → <span class="btn">Mark ready</span>. Amber after 10 minutes, red after 20.</td></tr>
+  <tr><td><b>Cashier</b></td><td><b>POS</b> for counter and takeaway orders. To get paid: open the bill → Cash / Card / UPI → <span class="btn">Settle</span> → the receipt prints. End of day: <b>Collection</b> → Print Z-report.</td></tr>
+  <tr><td><b>Owner</b></td><td>Prices, sold out, photos, sizes (Settings → Menu). Staff and PINs. Reports. <b>Export backup</b> every week.</td></tr>
+</table>
+
+<h2>6. After go-live</h2>
+<ul>
+  <li><b>First week:</b> visit or call once a day and fix small things (prices, dish names, printer settings).</li>
+  <li><b>Every month:</b> check your Vercel bill (≈ ₹1,760).</li>
+  <li><b>Every year:</b> one month before renewal, send the client the renewal amount (hosting + domain, ≈ ₹23,000).</li>
+</ul>
+
+<h2>7. If something goes wrong</h2>
+<table>
+  <tr><th style="width:34%">Problem</th><th>Fix</th></tr>
+  <tr><td>A screen says offline / an order did not send</td><td>Check the Wi-Fi. Orders are not lost; send again.</td></tr>
+  <tr><td>Staff forgot their PIN / account locked</td><td>Owner: Settings → Staff &amp; PINs → New PIN. A locked account opens again after 5 minutes.</td></tr>
+  <tr><td>Printer prints wrong size</td><td>Print window: choose the thermal printer, paper 80 mm, margins None, scale 100%.</td></tr>
+  <tr><td>Menu page shows an error</td><td>Message Claude with a screenshot. Data is safe; a daily check keeps the database awake.</td></tr>
+</table>
+
+<div class="foot">CREV KITCHEN order system · Setup guide · Prices checked 19 Dec 2026 · Developer: Ashik Jubair, +91 96335 23554</div>
+</body>
+</html>
