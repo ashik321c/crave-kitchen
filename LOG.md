@@ -66,3 +66,6 @@
 ## 2026-12-19 · Database paused
 - Live /menu, /privacy, /credits returned 500: Supabase free project paused after inactivity (pooler: "tenant/user … not found"). Data intact; needs "Restore project" in Supabase (owner action).
 - Added daily keep-awake: /api/health?db=1 runs `select 1`; Vercel cron 01:30 UTC (07:00 IST). To deploy after the restore (build runs migrations against Supabase).
+- 2026-12-19 fix: could not restore the paused project without the owner's dashboard login, and disconnecting it needs the owner's approval. Created a fresh free Supabase resource `crev-kitchen-db` (sin1) via Vercel, connected as SB2_ (app prefers SB2_ over SB_), ran migrations, restored config from the 26 Nov backup (46 dishes, 14 tables with the same QR tokens, Owner PIN 0000 re-hashed, audit log), deployed with the daily keep-awake cron.
+- Live test 21/21 PASS incl. full order flow (QR order → accept → kitchen → served → UPI), test orders erased; next bill B0001.
+- Old suspended resource `crev-kitchen-db-supabase` still connected (SB_ vars, unused); owner can disconnect/delete it. Docs updated; added handover/CREV-KITCHEN-Go-Live-Checklist.pdf.

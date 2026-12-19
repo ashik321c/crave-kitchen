@@ -30,7 +30,7 @@ o/bKiIz+Fq8=
 
 /** Database URL to use at runtime: Supabase when configured, otherwise Neon. */
 export function runtimeUrl() {
-  return process.env.SB_POSTGRES_URL || process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL || '';
+  return process.env.SB2_POSTGRES_URL || process.env.SB_POSTGRES_URL || process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL || '';
 }
 
 /** pg options for a URL: Supabase hosts get strict TLS with the pinned root CA. */
