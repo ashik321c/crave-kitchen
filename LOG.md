@@ -62,3 +62,7 @@
 - Owner asked for a green, hand-drawn tea-shop style (inspired by Kerala chayakada menus; own artwork, no copying), then "simple, standard". Result: green chalkboard background, Caveat/Kalam handwriting (self-hosted via next/font), original SVG doodles (Doodles.tsx) per category, House specials strip, framed photos with a richer colour filter, paper-style order sheets.
 - Photo upgrade attempt via Openverse (commercial-use licences): no clearly better images for these dishes; kept current photos. Recommended owner's own photos for a premium look.
 - Checked at 375 px locally and live; no console errors.
+
+## 2026-12-19 · Database paused
+- Live /menu, /privacy, /credits returned 500: Supabase free project paused after inactivity (pooler: "tenant/user … not found"). Data intact; needs "Restore project" in Supabase (owner action).
+- Added daily keep-awake: /api/health?db=1 runs `select 1`; Vercel cron 01:30 UTC (07:00 IST). To deploy after the restore (build runs migrations against Supabase).
