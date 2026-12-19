@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CREV KITCHEN – Smart Order System</title>
+<style>
+  @page { size: A4; margin: 12mm 13mm 13mm; }
+  :root { --brand:#1D5A3B; --board:#1C3527; --gold:#F2C14E; --soft:#DCEADF; --ink:#13241A; --muted:#5A6B60; --line:#D3DDD5; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); font-size: 10.6pt; line-height: 1.45; margin: 0; }
+  .hero { background: var(--board); color:#F3EEDF; border-radius:16px; padding:14px 18px; display:grid; grid-template-columns: 1.25fr 1fr; gap:16px; align-items:center; }
+  .hero h1 { margin:0; font-size:24pt; line-height:1.1; letter-spacing:.01em; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { margin:8px 0 0; color:#C9D6C5; font-size:11pt; }
+  .hero .phone { width:100%; max-width:165px; justify-self:center; border-radius:18px; border:5px solid #0E1F16; }
+  .pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .pill { background: rgba(242,193,78,.16); color: var(--gold); border:1px solid rgba(242,193,78,.45); border-radius:999px; padding:2px 10px; font-size:9.5pt; font-weight:600; }
+  h2 { font-size:13pt; color:var(--brand); margin:11px 0 6px; break-after: avoid; }
+  .grid3 { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; }
+  .feat { border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:#F7FAF7; break-inside: avoid; }
+  .feat b { display:block; color:var(--brand); margin-bottom:2px; }
+  .feat span { font-size:9.2pt; color:#34453A; }
+  .shot { border:1px solid var(--line); border-radius:10px; width:100%; display:block; }
+  .cap { font-size:9.5pt; color:var(--muted); margin:4px 0 0; }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .flow { display:flex; gap:6px; align-items:stretch; margin:6px 0 4px; }
+  .step { flex:1; border:1px solid var(--line); border-radius:10px; padding:8px; text-align:center; background:#fff; font-size:9.6pt; }
+  .step b { display:block; color:var(--brand); font-size:10.2pt; }
+  .arrow { align-self:center; color:var(--muted); font-weight:700; }
+  .price { display:grid; grid-template-columns: 1fr 1.3fr; gap:14px; align-items:center; border:2px solid var(--brand); border-radius:14px; padding:14px 16px; background:#F2F7F3; break-inside: avoid; }
+  .price .v { font-size:28pt; font-weight:800; color:var(--brand); line-height:1; }
+  .price .s { color:var(--muted); font-size:10pt; margin-top:4px; }
+  .price ul { margin:0; padding-left:18px; } .price li { margin:2px 0; }
+  .cta { margin-top:12px; background: var(--board); color:#F3EEDF; border-radius:14px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; break-inside: avoid; }
+  .cta b { color: var(--gold); font-size:13pt; }
+  .page { break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div>
+    <h1>Your restaurant,<br><span>ordered smarter.</span></h1>
+    <p>A complete order system made for CREV KITCHEN: customers order from the table with a QR code, the kitchen sees every order on a screen, and bills print in one tap.</p>
+    <div class="pills"><span class="pill">QR table ordering</span><span class="pill">Takeaway link</span><span class="pill">Kitchen screen</span><span class="pill">GST bills</span><span class="pill">Daily reports</span></div>
+  </div>
+  <img class="phone" src="shots/customer-menu.jpg" alt="Customer menu on a phone">
+</div>
+
+<h2>What CREV KITCHEN gets</h2>
+<div class="grid3">
+  <div class="feat"><b>Order from the table</b><span>Customers scan the QR on the table, see photos and prices, pick Quarter / Half / Full, and send the order. Staff accept it, so there are no prank orders.</span></div>
+  <div class="feat"><b>Takeaway from anywhere</b><span>Share one link on WhatsApp or Instagram. Customers order takeaway and see “Ready for pickup” on their phone.</span></div>
+  <div class="feat"><b>Kitchen screen</b><span>Every order appears on the kitchen tablet instantly, with notes like “less spicy”. Timers show what is waiting too long.</span></div>
+  <div class="feat"><b>Fast billing</b><span>Cash, Card or UPI in one tap. GST bills and kitchen tickets print on a thermal printer.</span></div>
+  <div class="feat"><b>Know your numbers</b><span>Today’s collection, best-selling dishes, busy hours and daily reports, on the owner’s phone.</span></div>
+  <div class="feat"><b>Safe and controlled</b><span>Every staff member has their own PIN and role. Only the owner changes prices. Every action is recorded.</span></div>
+</div>
+
+<h2>How an order flows</h2>
+<div class="flow">
+  <div class="step"><b>1 · Order</b>Customer QR or waiter phone</div><div class="arrow">→</div>
+  <div class="step"><b>2 · Accept</b>Staff confirm in one tap</div><div class="arrow">→</div>
+  <div class="step"><b>3 · Cook</b>Kitchen screen: preparing → ready</div><div class="arrow">→</div>
+  <div class="step"><b>4 · Serve</b>Waiter sees “ready to serve”</div><div class="arrow">→</div>
+  <div class="step"><b>5 · Pay</b>Cash / Card / UPI, bill prints</div>
+</div>
+
+<h2>One simple price</h2>
+<div class="price">
+  <div><div class="v">₹30,000</div><div class="s">one payment at go-live · no monthly bills in year 1</div></div>
+  <ul>
+    <li>The complete system, set up with your 46-dish menu and photos</li>
+    <li>14 table QR codes + a takeaway menu link</li>
+    <li><b>1 year hosting</b> and your own address <b>crevkitchen.com</b></li>
+    <li><b>1 year support</b> on WhatsApp, and staff training</li>
+  </ul>
+</div>
+
+<div class="cta">
+  <div><b>Ready to start this week.</b><br>Setup at the restaurant takes about 2 hours.</div>
+  <div style="text-align:right">Ashik Jubair<br>+91 96335 23554 (WhatsApp)</div>
+</div>
+
+<h2 style="margin-top:14px">See it working</h2>
+<img class="shot" src="shots/staff-kitchen.jpg" alt="Kitchen display">
+<p class="cap">Kitchen display: new, preparing and ready orders with sizes, notes and timers.</p>
+<div class="two" style="margin-top:10px">
+  <div><img class="shot" src="shots/staff-pos.jpg" alt="POS"><p class="cap">Counter POS: the full Kuzhimandi menu, Quarter / Half / Full sizes, one-tap billing.</p></div>
+  <div><img class="shot" src="shots/staff-dashboard.jpg" alt="Dashboard"><p class="cap">Owner dashboard: today’s collection, running orders, tables and sales by hour.</p></div>
+</div>
+<p class="cap">Screens shown with sample data.</p>
+
+</body>
+</html>
