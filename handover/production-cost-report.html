@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CREV KITCHEN production costs</title>
+<meta name="claude:search" content="A production cost report for a restaurant ordering system hosted on Vercel with a Supabase database. It shows monthly and yearly running costs in rupees, the cost per bill, costs at ten and a hundred times the traffic, hidden costs, ways to save and every assumption. Laid out like a financial report with a green header, cost bars and tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#10201b,#e6efe9);--muted:light-dark(#53655e,#9db1a8);--line:light-dark(#d9e3de,#26372f);--soft:light-dark(#f3f7f4,#14221d);--deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--acc:light-dark(#00463c,#bfe39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05}
+h2{font-size:clamp(22px,3vw,28px);margin:0 0 6px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:6px 0 10px;max-width:72ch}
+a{color:var(--acc)}
+pre,.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--deep);color:#fff;padding:34px 0 30px}
+header .k{color:var(--lime);font-weight:600;font-size:14px}
+header p{color:#d6e9df}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:#ffffff33;border-top:1px solid #ffffff33;margin-top:24px}
+.figs div{background:var(--deep);padding:14px 16px 4px 0}
+.figs b{display:block;font:700 clamp(26px,3.4vw,36px)/1.1 "Inter Tight",sans-serif;color:#fff}
+.figs span{font-size:14px;color:#cfe3d8}
+.bars{margin-top:22px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;background:var(--lime);border-radius:3px}
+.bar i.c{background:var(--coral)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+nav{border-bottom:1px solid var(--line);background:var(--bg)}
+nav .scroll{display:flex;gap:18px;padding:10px 20px;max-width:1240px;margin:0 auto;white-space:nowrap;font-size:14px}
+nav a{text-decoration:none;color:var(--muted)}nav a:hover{color:var(--acc)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:2}}
+section{padding:30px 0 8px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.t td{font-weight:700;border-top:2px solid var(--ink)}
+.note{background:var(--soft);border-left:4px solid var(--acc);padding:10px 14px;margin:10px 0 16px;font-size:15px}
+.warn{border-left-color:var(--coral)}
+.flag{display:inline-block;background:var(--coral);color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;margin-left:6px;vertical-align:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+ol,ul{padding-left:20px}li{margin:4px 0}
+.small{font-size:14px;color:var(--muted)}
+footer{padding:26px 0 40px;font-size:14px;color:var(--muted)}
+html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,1fr) 80px}.bar i{grid-column:1/-1;grid-row:2}}
+@media print{nav{display:none}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid-page}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="k">CREV KITCHEN · production cost report · prices checked 20 December 2026</div>
+  <h1>Running CREV KITCHEN live costs ₹3,412 a month as quoted, or ₹5,689 with daily database backups</h1>
+  <p>One restaurant, about 100 bills a day. Pay-per-use hosting charges stay at ₹0 until traffic roughly doubles, because Vercel Pro's US$20 monthly credit covers them.</p>
+  <div class="figs">
+   <div><b>₹3,412</b><span>per month, as quoted (₹40,944 a year)</span></div>
+   <div><b>₹5,689</b><span>per month, recommended (₹68,268 a year)</span></div>
+   <div><b>₹1.90</b><span>per bill, recommended setup (3,000 bills a month)</span></div>
+   <div><b>1.9×</b><span>traffic the included credit covers before extra charges</span></div>
+  </div>
+  <div class="bars" aria-label="Recommended monthly cost by item">
+   <div class="bar"><span>Supabase Pro database</span><i style="width:100%"></i><em>₹2,200</em></div>
+   <div class="bar"><span>Vercel Pro hosting</span><i style="width:80%"></i><em>₹1,760</em></div>
+   <div class="bar"><span>Developer support (assumed)</span><i style="width:68.2%"></i><em>₹1,500</em></div>
+   <div class="bar"><span>Bank currency fee</span><i style="width:6.5%"></i><em>₹142</em></div>
+   <div class="bar"><span>Domain crevkitchen.com</span><i style="width:4%"></i><em>₹87</em></div>
+   <div class="bar"><span>Pay-per-use hosting</span><i class="c" style="width:0.5%"></i><em>₹0</em></div>
+  </div>
+ </div>
+</header>
+
+<nav><div class="scroll">
+ <a href="#summary">1 Summary</a><a href="#infra">2 Infrastructure</a><a href="#apis">3 Third-party</a><a href="#software">4 Software</a><a href="#people">5 People</a><a href="#per-user">6 Per user</a><a href="#scaling">7 Scaling</a><a href="#hidden">8 Hidden costs</a><a href="#budget">9 Budget</a><a href="#savings">10 Savings</a><a href="#assumptions">11 Assumptions</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="summary">
+ <h2>1. Executive summary</h2>
+ <p><b>Verdict:</b> the system is cheap and predictable to run. The only fixed bills are Vercel Pro and, if you add backups, Supabase Pro. Usage at one restaurant stays inside the included allowances.</p>
+ <table class="stack">
+  <thead><tr><th>Setup</th><th>What it includes</th><th class="n">Monthly</th><th class="n">Yearly</th></tr></thead>
+  <tbody>
+   <tr><td>As quoted (minimum)</td><td>Vercel Pro, Supabase Free, domain, bank fee, developer support</td><td class="n">₹3,412</td><td class="n">₹40,944</td></tr>
+   <tr><td>Recommended (production)</td><td>Same, plus Supabase Pro: daily backups, never pauses, 250 GB egress</td><td class="n">₹5,689</td><td class="n">₹68,268</td></tr>
+  </tbody>
+ </table>
+ <h3>The 3 biggest cost drivers</h3>
+ <ol>
+  <li><b>Supabase Pro database</b>, ₹2,200 a month, 38.7% of the recommended total. Optional; it buys backups and no pausing.</li>
+  <li><b>Vercel Pro hosting</b>, ₹1,760 a month, 30.9%. Required, because the free Hobby plan is for personal, non-commercial use only.</li>
+  <li><b>Developer support time</b>, ₹1,500 a month, 26.4%. This is an assumed rate. Year 1 is already inside the ₹30,000 package.</li>
+ </ol>
+ <p class="small">At 10× traffic and above, the biggest driver becomes Vercel function compute, caused by screens checking for new orders every few seconds. See sections 7 and 10.</p>
+ <div class="note warn"><b>Action before go-live:</b> the Vercel account is still on the free Hobby plan. It must move to Pro before the restaurant uses the system for business.</div>
+</section>
+
+<section id="infra">
+ <h2>2. Infrastructure costs</h2>
+ <p>Next.js app on Vercel (region sin1, Singapore). PostgreSQL on Supabase (Singapore). Dish photos are stored inside the database, so there is no separate file storage. No load balancer or CDN to buy: Vercel includes both.</p>
+ <table class="stack">
+  <thead><tr><th>Item</th><th>Provider and plan</th><th>Quantity × unit price</th><th class="n">US$ / month</th><th class="n">₹ / month</th></tr></thead>
+  <tbody>
+   <tr><td>Compute, CDN, load balancing, HTTPS</td><td>Vercel Pro</td><td>1 developer seat × US$20</td><td class="n">20.00</td><td class="n">1,760</td></tr>
+   <tr><td>Function usage (details below)</td><td>Vercel Pro, pay per use</td><td>US$10.44 used − US$20 included credit</td><td class="n">0.00</td><td class="n">0</td></tr>
+   <tr><td>Database, minimum</td><td>Supabase Free</td><td>500 MB database, 5 GB egress</td><td class="n">0.00</td><td class="n">0</td></tr>
+   <tr><td>Database, recommended</td><td>Supabase Pro</td><td>1 project × US$25 (includes Micro compute, 8 GB disk, 250 GB egress)</td><td class="n">25.00</td><td class="n">2,200</td></tr>
+   <tr><td>Backups</td><td>Supabase Pro</td><td>Daily, kept 7 days, included in Pro. On Free: none, so use the app's Export once a week.</td><td class="n">0.00</td><td class="n">0</td></tr>
+   <tr><td>File storage for photos</td><td>Inside the database</td><td>46 dishes × about 60 KB ≈ 3 MB</td><td class="n">0.00</td><td class="n">0</td></tr>
+  </tbody>
+ </table>
+ <h3>Vercel function usage at today's traffic</h3>
+ <p>Per-request figures are measured from this project's real Vercel usage, 20 Nov to 20 Dec 2026: 3,276 requests used 0.0363 CPU-hours. That is 0.0399 s of CPU, about 0.161 GB-seconds of memory and 1.96 KB of response per request. Prices are for the Singapore region.</p>
+ <div class="scroll"><table>
+  <thead><tr><th>Meter</th><th>Quantity</th><th>× unit price</th><th class="n">= US$</th></tr></thead>
+  <tbody>
+   <tr><td>Invocations</td><td>3,383,430</td><td>US$0.60 per million</td><td class="n">2.03</td></tr>
+   <tr><td>Active CPU</td><td>3,383,430 × 0.0399 s = 37.51 h</td><td>US$0.160 per CPU-hour</td><td class="n">6.00</td></tr>
+   <tr><td>Provisioned memory</td><td>3,383,430 × 0.161 GB-s = 151.37 GB-h</td><td>US$0.0133 per GB-hour</td><td class="n">2.01</td></tr>
+   <tr><td>Fast Origin Transfer</td><td>3,383,430 × 1.96 KB = 6.65 GB</td><td>US$0.06 per GB</td><td class="n">0.40</td></tr>
+   <tr class="t"><td>Usage total</td><td></td><td>covered by the US$20 Pro credit (US$9.56 left)</td><td class="n">10.44</td></tr>
+  </tbody>
+ </table></div>
+ <p class="small">Where the 3,383,430 requests come from: staff screens 1,814,400 (3.5 screens on average × one check every 2.5 s × 12 h × 30 days). Customer phones 1,560,000 (80 QR or menu orders a day × 650 checks while the page is open × 30). Staff actions and the daily keep-awake job 9,030.</p>
+</section>
+
+<section id="apis">
+ <h2>3. Third-party and API costs</h2>
+ <table class="stack">
+  <thead><tr><th>Service</th><th>Used for</th><th>Assumed volume</th><th class="n">₹ / month</th></tr></thead>
+  <tbody>
+   <tr><td>Payments (Stripe, Razorpay)</td><td>Not used. Customers pay at the counter: cash, card machine or UPI.</td><td>0</td><td class="n">0</td></tr>
+   <tr><td>SMS or WhatsApp (Twilio etc.)</td><td>Not used. Order status shows on the customer's own screen.</td><td>0</td><td class="n">0</td></tr>
+   <tr><td>Email</td><td>Not used.</td><td>0</td><td class="n">0</td></tr>
+   <tr><td>AI APIs</td><td>Not used.</td><td>0</td><td class="n">0</td></tr>
+   <tr><td>Fonts and demo photos</td><td>Google Fonts (self-hosted) and Wikimedia Commons photos under open licences</td><td>n/a</td><td class="n">0</td></tr>
+  </tbody>
+ </table>
+ <p class="small">Adding online payment later would add the gateway's per-transaction fee. It is not priced here because it is not in scope.</p>
+</section>
+
+<section id="software">
+ <h2>4. Software and licensing</h2>
+ <table class="stack">
+  <thead><tr><th>Item</th><th>Plan</th><th>Calculation</th><th class="n">₹ / month</th><th class="n">₹ / year</th></tr></thead>
+  <tbody>
+   <tr><td>Domain crevkitchen.com</td><td>Vercel Domains, checked today: buy US$11.90, renew US$11.90</td><td>US$11.90 ÷ 12 = US$0.99</td><td class="n">87</td><td class="n">1,044</td></tr>
+   <tr><td>SSL certificate</td><td>Included with Vercel</td><td>—</td><td class="n">0</td><td class="n">0</td></tr>
+   <tr><td>Monitoring</td><td>Vercel's built-in logs, plus the daily health check already running</td><td>—</td><td class="n">0</td><td class="n">0</td></tr>
+   <tr><td>Software licences</td><td>Next.js, Prisma, PostgreSQL: open source</td><td>—</td><td class="n">0</td><td class="n">0</td></tr>
+  </tbody>
+ </table>
+</section>
+
+<section id="people">
+ <h2>5. Human and operational costs</h2>
+ <p>Restaurant staff wages are not counted, because they exist without the system. The only extra people cost is the developer's support time.</p>
+ <table class="stack">
+  <thead><tr><th>Role</th><th>Assumption</th><th>Calculation</th><th class="n">₹ / month</th></tr></thead>
+  <tbody>
+   <tr><td>Support and small changes (menu, prices, photos, fixes)</td><td>3 hours a month at ₹500 an hour. Your own rate goes here.</td><td>3 × ₹500</td><td class="n">1,500</td></tr>
+   <tr><td>On-call</td><td>None formal. Help by phone or WhatsApp during opening hours.</td><td>—</td><td class="n">0</td></tr>
+  </tbody>
+ </table>
+ <div class="note">Year 1 support is already paid inside the ₹30,000 package (quotation CK-Q-2026-001). In year 1 this ₹1,500 is the developer's own cost, not a bill to the restaurant.</div>
+</section>
+
+<section id="per-user">
+ <h2>6. Cost per user</h2>
+ <table class="stack">
+  <thead><tr><th>Setup</th><th class="n">Monthly cost</th><th class="n">Bills a month</th><th class="n">Per bill</th><th class="n">Per guest</th></tr></thead>
+  <tbody>
+   <tr><td>As quoted</td><td class="n">₹3,412</td><td class="n">3,000</td><td class="n">₹1.14</td><td class="n">₹0.45</td></tr>
+   <tr><td>Recommended</td><td class="n">₹5,689</td><td class="n">3,000</td><td class="n">₹1.90</td><td class="n">₹0.76</td></tr>
+  </tbody>
+ </table>
+ <p class="small">Calculation: monthly cost ÷ 3,000 bills (100 a day × 30). Per guest assumes 2.5 guests per bill, so 7,500 guests a month.</p>
+</section>
+
+<section id="scaling">
+ <h2>7. Scaling scenarios</h2>
+ <p>10× and 100× mean that much more traffic on one system, for example 10 or 100 outlets of the same size. Recommended setup, with today's design that checks for new orders every few seconds.</p>
+ <div class="scroll"><table>
+  <thead><tr><th>Item</th><th class="n">1× (now)</th><th class="n">10×</th><th class="n">100×</th></tr></thead>
+  <tbody>
+   <tr><td>Requests a month</td><td class="n">3.38 M</td><td class="n">33.8 M</td><td class="n">338 M</td></tr>
+   <tr><td>Vercel Pro seat</td><td class="n">₹1,760</td><td class="n">₹1,760</td><td class="n">₹1,760</td></tr>
+   <tr><td>Vercel usage above credit</td><td class="n">₹0</td><td class="n">₹7,431</td><td class="n">₹90,149</td></tr>
+   <tr><td>Supabase</td><td class="n">₹2,200</td><td class="n">₹2,200</td><td class="n">₹8,210</td></tr>
+   <tr><td>Domain</td><td class="n">₹87</td><td class="n">₹87</td><td class="n">₹87</td></tr>
+   <tr><td>Bank currency fee (3.5%)</td><td class="n">₹142</td><td class="n">₹402</td><td class="n">₹3,507</td></tr>
+   <tr><td>Support (assumed)</td><td class="n">₹1,500</td><td class="n">₹5,000</td><td class="n">₹50,000</td></tr>
+   <tr class="t"><td>Total per month</td><td class="n">₹5,689</td><td class="n">₹16,880</td><td class="n">₹1,53,713</td></tr>
+   <tr><td>Per bill</td><td class="n">₹1.90</td><td class="n">₹0.56</td><td class="n">₹0.51</td></tr>
+  </tbody>
+ </table></div>
+ <p class="small">10× Vercel usage: US$104.44 − US$20 credit = US$84.44. 100×: US$1,044.42 − US$20 = US$1,024.42. Supabase at 100×: US$25 + egress (338 − 250 GB) × US$0.09 = US$7.95 + disk (10.8 − 8 GB) × US$0.125 = US$0.35 + a bigger compute size, assumed US$60 (not checked; Supabase lists only Micro's price) = US$93.30. Support assumes 10 hours a month at 10× and a part-time support person at 100×.</p>
+</section>
+
+<section id="hidden">
+ <h2>8. Hidden and overlooked costs</h2>
+ <table class="stack">
+  <thead><tr><th>Cost</th><th>Why it happens</th><th>Size</th><th>In totals?</th></tr></thead>
+  <tbody>
+   <tr><td>Bank foreign-currency fee</td><td>Vercel and Supabase charge in US dollars</td><td>About 3.5%: ₹65 a month as quoted, ₹142 recommended</td><td>Yes</td></tr>
+   <tr><td>GST on foreign online services</td><td>18% can apply to imported digital services. A GST-registered business can usually claim it back.</td><td>Up to ₹332 a month as quoted, ₹729 recommended</td><td>No <span class="flag">check</span></td></tr>
+   <tr><td>Free database pausing</td><td>Supabase Free pauses after 1 week without activity. It happened on 19 Dec 2026 and took the menu offline until a fix.</td><td>Downtime plus about 2–3 hours of developer time (₹1,000–1,500 each time). A daily keep-awake job now prevents it.</td><td>No</td></tr>
+   <tr><td>Free egress limit</td><td>The app's checks send data out of the database: about 3.4 GB a month, which is 68% of the free 5 GB.</td><td>Passes the limit at about 1.5× today's traffic. Then Supabase Pro (₹2,200) is needed.</td><td>In "recommended"</td></tr>
+   <tr><td>Failed and retried requests</td><td>Every request counts, even failed ones. Phones on weak Wi-Fi retry.</td><td>Covered by the US$9.56 of credit left over</td><td>Yes (credit)</td></tr>
+   <tr><td>Long-term logs</td><td>Vercel keeps runtime logs only for a short time. Keeping them for months needs a paid log service.</td><td>Not priced. Not needed for one restaurant.</td><td>No</td></tr>
+   <tr><td>Security audit</td><td>No outside audit done. The app has its own checks (PIN lockout, rate limits, server prices).</td><td>Get a quote if a bank or partner asks for one</td><td>No</td></tr>
+   <tr><td>Surprise usage bill</td><td>Vercel Pro allows up to US$200 of extra usage by default</td><td>Set the on-demand budget to US$20 to cap it</td><td>—</td></tr>
+   <tr><td>Internet backup at the restaurant</td><td>Every screen needs internet</td><td>A 4G data pack, assumed about ₹300 a month</td><td>No</td></tr>
+   <tr><td>Unused old database</td><td>The paused Supabase project from November is still connected</td><td>₹0, but delete it to avoid confusion</td><td>—</td></tr>
+  </tbody>
+ </table>
+</section>
+
+<section id="budget">
+ <h2>9. Monthly budget table</h2>
+ <div class="grid2">
+  <div>
+   <h3>Recommended setup</h3>
+   <table class="stack">
+    <thead><tr><th>Item</th><th class="n">Monthly</th><th class="n">Yearly</th><th class="n">% of total</th></tr></thead>
+    <tbody>
+     <tr><td>Supabase Pro</td><td class="n">₹2,200</td><td class="n">₹26,400</td><td class="n">38.7%</td></tr>
+     <tr><td>Vercel Pro seat</td><td class="n">₹1,760</td><td class="n">₹21,120</td><td class="n">30.9%</td></tr>
+     <tr><td>Developer support (assumed)</td><td class="n">₹1,500</td><td class="n">₹18,000</td><td class="n">26.4%</td></tr>
+     <tr><td>Bank currency fee</td><td class="n">₹142</td><td class="n">₹1,704</td><td class="n">2.5%</td></tr>
+     <tr><td>Domain</td><td class="n">₹87</td><td class="n">₹1,044</td><td class="n">1.5%</td></tr>
+     <tr><td>Vercel usage above credit</td><td class="n">₹0</td><td class="n">₹0</td><td class="n">0.0%</td></tr>
+     <tr class="t"><td>Total</td><td class="n">₹5,689</td><td class="n">₹68,268</td><td class="n">100%</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <div>
+   <h3>As quoted</h3>
+   <table class="stack">
+    <thead><tr><th>Item</th><th class="n">Monthly</th><th class="n">Yearly</th><th class="n">% of total</th></tr></thead>
+    <tbody>
+     <tr><td>Vercel Pro seat</td><td class="n">₹1,760</td><td class="n">₹21,120</td><td class="n">51.6%</td></tr>
+     <tr><td>Developer support (assumed)</td><td class="n">₹1,500</td><td class="n">₹18,000</td><td class="n">44.0%</td></tr>
+     <tr><td>Domain</td><td class="n">₹87</td><td class="n">₹1,044</td><td class="n">2.5%</td></tr>
+     <tr><td>Bank currency fee</td><td class="n">₹65</td><td class="n">₹780</td><td class="n">1.9%</td></tr>
+     <tr><td>Supabase Free</td><td class="n">₹0</td><td class="n">₹0</td><td class="n">0.0%</td></tr>
+     <tr class="t"><td>Total</td><td class="n">₹3,412</td><td class="n">₹40,944</td><td class="n">100%</td></tr>
+    </tbody>
+   </table>
+   <p class="small">Without support time, hosting, domain and bank fee come to ₹22,944 a year. That matches the "about ₹23,000 a year" renewal in the quotation.</p>
+  </div>
+ </div>
+</section>
+
+<section id="savings">
+ <h2>10. Cost optimisation</h2>
+ <p>Ranked by what each saves. At one restaurant, the Vercel changes save nothing yet, because usage already fits inside the credit. They matter from about 2× traffic.</p>
+ <table class="stack">
+  <thead><tr><th>#</th><th>Change</th><th>Saves at 1×</th><th>Saves at 10×</th><th>Trade-off</th></tr></thead>
+  <tbody>
+   <tr><td>1</td><td>Push new orders to screens (Supabase Realtime) instead of checking every 2.5–4 s</td><td>₹0</td><td>₹7,431 a month (about 90% of function usage)</td><td>About 2–3 days of build work. Realtime usage has its own charges, not priced here.</td></tr>
+   <tr><td>2</td><td>Customer page: check every 10 s instead of 4 s, and stop once the order is served</td><td>₹0</td><td>₹2,546 a month (about 28% of usage)</td><td>Status updates a few seconds later</td></tr>
+   <tr><td>3</td><td>Stay on Supabase Free and export a backup every week until the restaurant depends on the system every day</td><td>₹2,277 a month</td><td>Not possible (over the free limits)</td><td>No automatic backups. Pausing risk, handled by the keep-awake job.</td></tr>
+   <tr><td>4</td><td>Lower function memory from the default to 1 GB</td><td>₹0</td><td>₹886 a month (half the memory charge)</td><td>Test that pages stay fast</td></tr>
+   <tr><td>5</td><td>Keep one paid Vercel seat; the owner joins as a free viewer</td><td>₹1,760 for each seat you avoid</td><td>Same</td><td>None</td></tr>
+  </tbody>
+ </table>
+</section>
+
+<section id="assumptions">
+ <h2>11. Assumptions and risks</h2>
+ <div class="grid2">
+  <div>
+   <h3>Assumptions</h3>
+   <ul>
+    <li>Exchange rate ₹88 per US$1, the same as earlier handover papers.</li>
+    <li>Open 12 hours a day, 30 days a month.</li>
+    <li>About 100 bills a day (3,000 a month) and 2.5 guests per bill.</li>
+    <li>80 customer QR or menu orders a day. Each customer's page stays open about 40 minutes, about 650 requests.</li>
+    <li>Staff screens: kitchen and counter open all day, plus 3 waiter phones open half the time. Together that is 3.5 screens.</li>
+    <li>Per-request CPU, memory and data are measured from this project's real usage. Live use may be lighter, because test sessions include more page loads.</li>
+    <li>Database grows about 9 MB a month (about 3 KB per bill including items and the activity log).</li>
+    <li>Database-to-app data about 1 KB per request, so 3.4 GB a month.</li>
+    <li>Browser-to-site traffic is about 13 GB a month, inside what Vercel Pro includes.</li>
+    <li>Developer support at ₹500 an hour. Replace with the real rate.</li>
+    <li>No uptime target was given. Neither plan, as far as their pages show, includes a contractual uptime guarantee.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Risks</h3>
+   <ul>
+    <li><b>Plan terms:</b> the Vercel account is still on Hobby, which forbids business use. Upgrade to Pro before go-live.</li>
+    <li><b>Prices change:</b> all prices were read from the providers' pages on 20 Dec 2026.</li>
+    <li><b>Exchange rate:</b> a weaker rupee raises every US$ item by the same percentage.</li>
+    <li><b>No backups on the free database:</b> losing the database would lose sales history. Weekly export or Supabase Pro reduces this.</li>
+    <li><b>Internet dependency:</b> if the restaurant's internet fails, screens stop updating. The offline single-file app is the backup.</li>
+    <li><b>Estimates, not measurements:</b> the live restaurant has not opened yet. Re-check costs after the first full month with Vercel → Usage.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+</main>
+<footer><div class="wrap">
+ Sources, read 20 Dec 2026: vercel.com/pricing, vercel.com/docs/functions/usage-and-pricing (updated 16 Dec 2026), vercel.com/legal/terms (Hobby = personal or non-commercial use), supabase.com/pricing, and the Vercel CLI domain price for crevkitchen.com. Usage measured with Vercel's billing usage for the crev-kitchen project, 20 Nov – 20 Dec 2026.
+</div></footer>
+</body>
+</html>

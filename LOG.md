@@ -69,3 +69,6 @@
 - 2026-12-19 fix: could not restore the paused project without the owner's dashboard login, and disconnecting it needs the owner's approval. Created a fresh free Supabase resource `crev-kitchen-db` (sin1) via Vercel, connected as SB2_ (app prefers SB2_ over SB_), ran migrations, restored config from the 26 Nov backup (46 dishes, 14 tables with the same QR tokens, Owner PIN 0000 re-hashed, audit log), deployed with the daily keep-awake cron.
 - Live test 21/21 PASS incl. full order flow (QR order → accept → kitchen → served → UPI), test orders erased; next bill B0001.
 - Old suspended resource `crev-kitchen-db-supabase` still connected (SB_ vars, unused); owner can disconnect/delete it. Docs updated; added handover/CREV-KITCHEN-Go-Live-Checklist.pdf.
+
+## 2026-12-20 · Production cost report
+- handover/production-cost-report.html (artifact https://claude.ai/artifact/6rn7AuoszuNX9te8voHtV8). Prices read 20 Dec 2026 (Vercel pricing/docs/ToS, Supabase pricing, Vercel CLI domain price US$11.90). Per-request CPU/memory/transfer measured from crev-kitchen Vercel usage 20 Nov–20 Dec. Totals: ₹3,412/mo as quoted, ₹5,689/mo with Supabase Pro (₹88/US$). Vercel team still on Hobby: upgrade to Pro before go-live.
