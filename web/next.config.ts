@@ -24,7 +24,16 @@ const securityHeaders = [
 const config: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/staff-sw.js', headers: [
+        { key: 'Cache-Control', value: 'no-cache, must-revalidate' },
+        { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+      ] },
+      { source: '/staff.webmanifest', headers: [
+        { key: 'Content-Type', value: 'application/manifest+json' },
+      ] },
+    ];
   },
   async rewrites() {
     return [{ source: '/staff', destination: '/staff.html' }];

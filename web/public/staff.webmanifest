@@ -1,0 +1,17 @@
+{
+  "id": "/staff",
+  "name": "Crave Kitchen Staff",
+  "short_name": "Crave Kitchen",
+  "description": "Take orders, manage kitchen tickets and handle billing at Crave Kitchen.",
+  "start_url": "/staff",
+  "scope": "/staff",
+  "display": "standalone",
+  "background_color": "#f2f5f1",
+  "theme_color": "#163f2a",
+  "lang": "en",
+  "icons": [
+    { "src": "/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/pwa/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

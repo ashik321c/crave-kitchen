@@ -1087,11 +1087,19 @@ function eraseShared(){
 
 /* ============ server (API) mode ============ */
 function loginHTML(){
-  var L=LOGIN,list=L.staff.length?'<div class="who">'+L.staff.map(function(s){return '<button data-act="login-pick" data-id="'+esc(s.id)+'" class="'+(L.pick===s.id?'on':'')+'">'+esc(s.name)+'<small>'+esc(roleName(s.role))+'</small></button>'}).join('')+'</div>':'<p class="muted">Loading staff…</p>';
+  var L=LOGIN,list=L.staff.length?'<div class="who">'+L.staff.map(function(s){return '<button data-act="login-pick" data-id="'+esc(s.id)+'" class="'+(L.pick===s.id?'on':'')+'">'+esc(s.name)+'<small>'+esc(roleName(s.role))+'</small></button>'}).join('')+'</div>':L.failed?'<button class="btn" data-act="retry-staff">Can’t reach staff list · Retry</button>':'<p class="muted">Loading staff…</p>';
   var pad='';if(L.pick){pad='<div class="dots">'+[0,1,2,3].map(function(i){return '<i class="'+(i<L.pin.length?'f':'')+'"></i>'}).join('')+'</div><div class="pad">'+['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(function(k){return '<button data-act="login-key" data-k="'+k+'"'+(k==='OK'?' style="background:var(--accent);color:var(--accent-ink)"':'')+'>'+k+'</button>'}).join('')+'</div>'}
-  return '<div class="login"><div class="box"><div class="brand" style="padding:0">'+shopMark(shopBrand(L.appearance),L.restaurant)+'<div><b style="color:var(--fg)">'+esc(L.restaurant||'CRAVE KITCHEN')+'</b><small style="color:var(--muted)">Staff login</small></div></div><div class="eyebrow">'+(L.pick?'Enter your 4-digit PIN':'Who are you?')+'</div>'+list+pad+'</div></div>';
+  return '<div class="login"><div class="box"><div class="brand" style="padding:0">'+shopMark(shopBrand(L.appearance),L.restaurant)+'<div><b style="color:var(--fg)">'+esc(L.restaurant||'CRAVE KITCHEN')+'</b><small style="color:var(--muted)">Staff login</small></div></div><div class="eyebrow">'+(L.pick?'Enter your 4-digit PIN':'Who are you?')+'</div>'+list+pad+(L.pick?'':installButton())+'</div></div>';
 }
-function loadLoginStaff(){api('GET','/api/auth/staff').then(function(r){LOGIN.appearance=r.appearance;LOGIN.staff=r.staff||[];LOGIN.restaurant=r.restaurant||'';render()},function(e){toast(e.message,'err')})}
+function loadLoginStaff(){
+  api('GET','/api/auth/staff').then(function(r){
+    if(STAFF)return;
+    LOGIN.failed=false;LOGIN.appearance=r.appearance;LOGIN.staff=r.staff||[];LOGIN.restaurant=r.restaurant||'';render();
+  },function(e){
+    if(STAFF)return;
+    LOGIN.failed=true;render();toast(e.message,'err');
+  });
+}
 function onLoggedOut(){
   brandDraft=null;
   menuDraft=null;menuQuery=menuCategory='';
@@ -1142,7 +1150,49 @@ function pendingModal(){
 window.addEventListener('online',function(){
   if(MODE==='api'){if(STAFF)poll(true);else loadLoginStaff()}
 });
+/* Staff PWA. Keep the downloadable single-file version independent. */
+var installEvent=null,installed=false;
+function standalone(){
+  return installed||window.navigator.standalone===true||
+    (window.matchMedia&&window.matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches);
+}
+function installButton(){
+  if(MODE!=='api'||FRAMED||!window.isSecureContext||standalone())return '';
+  return '<button class="btn" style="width:100%;margin-top:8px" type="button" data-act="install-app">Install app</button>';
+}
+function enableInstall(){
+  if(FRAMED||!window.isSecureContext)return;
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();installEvent=e;
+  });
+  window.addEventListener('appinstalled',function(){
+    installed=true;installEvent=null;
+    document.querySelectorAll('[data-act="install-app"]').forEach(function(el){el.remove()});
+    toast('Crave Kitchen installed');
+  });
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('/staff-sw.js',{scope:'/staff',updateViaCache:'none'})
+      .catch(function(){toast('Offline help is unavailable. Reopen the app when connected.','warn')});
+  }
+}
+async function installApp(){
+  if(standalone())return;
+  if(installEvent){
+    var prompt=installEvent;installEvent=null;
+    try{await prompt.prompt();await prompt.userChoice;return}catch(e){/* Show manual steps below. */}
+  }
+  var apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var mac=/Mac/.test(navigator.platform);
+  var how=apple?'Open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. If prompted, turn on <b>Open as Web App</b> and tap <b>Add</b>.':
+    /Android/.test(navigator.userAgent)?'In Chrome, open the <b>⋮</b> menu, tap <b>Add to Home screen</b> and choose <b>Install</b>.':
+    'Open this page in Chrome or Edge and select the install icon in the address bar.'+(mac?' In Safari, choose <b>File → Add to Dock</b>.':'');
+  openModal('<div class="mh"><h2>Install Crave Kitchen</h2><button class="x" data-act="modal-close" aria-label="Close">×</button></div>'+
+    '<div class="mb"><p style="margin:0">'+how+'</p><div class="note-box">Orders and payments require a connection to the shop server.</div></div>'+
+    '<div class="mf"><button class="btn primary" data-act="modal-close">Done</button></div>');
+}
+
 function apiBoot(){
+  enableInstall();
   MODE='api';SYNC='connecting';S=baseData();S.orders=[];S.pending=[];S.menu=[];
   api('GET','/api/auth/me').then(function(r){STAFF=r.me;ME=r.me.id;PERMS=r.permissions||[];CAN_ADMIN=PERMS.indexOf('config.write')>=0;route();poll(true)},function(){STAFF=null;loadLoginStaff();render()});
 }
@@ -1541,7 +1591,7 @@ function vSetup(){
     '<div class="s5" style="display:grid;gap:16px;align-content:start">'+
       '<div class="card"><h3>Appearance</h3>'+shopPreview(shopBrand(s.appearance))+
       (CAN_ADMIN?'<button class="btn" style="width:100%;margin-top:10px" data-act="shop-edit">Customize logo, font &amp; color</button>':'')+
-      '<div class="eyebrow" style="margin:18px 0 8px">Display mode · This device</div><div class="seg" role="group" aria-label="Theme">'+[['light','Light'],['dark','Dark'],['auto','Match device']].map(function(x){return '<button data-act="theme" data-t="'+x[0]+'" class="'+(getTheme()===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
+      '<div class="eyebrow" style="margin:18px 0 8px">Display mode · This device</div><div class="seg" role="group" aria-label="Theme">'+[['light','Light'],['dark','Dark'],['auto','Match device']].map(function(x){return '<button data-act="theme" data-t="'+x[0]+'" class="'+(getTheme()===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+installButton()+'</div>'+
       (MODE==='api'&&CAN_ADMIN?'<div class="card"><h3>Customer QR ordering</h3><label class="chk" style="margin-bottom:10px"><input type="checkbox" id="req-approval" data-ch="req-approval" '+(S.settings.requireApproval!==false?'checked':'')+'> Staff must accept customer orders before the kitchen sees them</label><a class="btn" href="/qr" target="_blank" rel="noopener">Print table QR codes</a></div><div class="card"><h3>Staff, roles & PINs</h3><div id="staff-box"><button class="btn" data-act="staff-load">Manage staff</button></div></div>':'')+
       (MODE==='shared'?'<div class="card"><h3>Live sync <small>'+esc(syncText())+'</small></h3><p style="margin:0 0 8px;font-size:13px">Every phone and tablet that opens this link shares the same orders, kitchen board and tables in real time.</p><ul class="vlist"><li>• Waiters: open the link and tap <b>Waiter</b> in the menu.</li><li>• Kitchen tablet: open the link and tap <b>Kitchen</b>.</li><li>• Staff who take orders need <b>Contributor</b> access (page Share menu). Only the owner and editors can change prices and the profile.</li></ul></div>':'')+
       '<div class="card"><h3>Backup & data</h3><div style="display:grid;gap:8px">'+(perm('data.export')?'<button class="btn" data-act="export-json">Export backup (JSON)</button>':'')+''+(MODE==='local'?'<button class="btn" data-act="import-json">Import backup</button><button class="btn" data-act="reset-demo">Reset demo data</button>':'')+(MODE==='api'?'<button class="btn" data-act="logout">Log out</button>':'')+((MODE==='local'||CAN_ADMIN)?'<button class="btn danger" data-act="erase-data">Erase sales data</button>':'')+'</div><p class="muted" style="font-size:12px;margin:10px 0 0">'+(MODE==='api'?'Data is stored safely on the server. Export a backup regularly.':MODE==='shared'?'Shared data is stored with this link. Export a backup at the end of every day; the backup holds the last 60 days.':'Data is saved in this browser only. Export a backup at the end of every day.'+(STORAGE_OK?'':' <b class="down">This browser is not saving data right now.</b>'))+'</p></div>'+
@@ -1853,6 +1903,8 @@ var A={
   'range':function(el){reportMode=el.dataset.mode;reportStart=reportEnd='';render()},
   'rp-retry':function(){loadReport()},
   'rp-export':function(){if(reportDownload&&perm('data.export'))deliverText(reportDownload.text,reportDownload.name,'text/csv;charset=utf-8','CSV')},
+  'install-app':installApp,
+  'retry-staff':loadLoginStaff,
   'theme':function(el){setTheme(el.dataset.t);render();toast('Theme: '+el.textContent)},
   'export-json':function(){if(MODE==='api'){api('GET','/api/export').then(function(d){deliverText(JSON.stringify(d,null,1),'crev-kitchen-backup-'+todayKey()+'.json','application/json','Backup')},apiFail);return}deliverText(JSON.stringify(S,null,1),'crev-kitchen-backup-'+todayKey()+'.json','application/json','Backup');audit('Backup exported');save()},
   'import-json':function(){if(MODE!=='local')return;openModal('<div class="mh"><div><div class="eyebrow">Restore</div><h2>Import backup</h2></div><button class="x" data-act="modal-close" aria-label="Close">×</button></div><div class="mb"><div class="field"><label for="import-file">Choose a backup file (.json)</label><input type="file" class="in" id="import-file" accept=".json,application/json" data-ch="import-file" style="padding-top:8px"></div><div class="field"><label for="import-text">…or paste the backup text</label><textarea class="in" id="import-text" placeholder="{&quot;v&quot;:1, …}"></textarea></div></div><div class="mf"><button class="btn primary" data-act="import-paste">Import pasted text</button></div>')},

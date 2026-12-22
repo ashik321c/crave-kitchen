@@ -10,6 +10,14 @@ if (!fs.existsSync(src)) {
 }
 let html = fs.readFileSync(src, 'utf8');
 if (!html.includes('<meta charset="utf-8">')) throw new Error('unexpected staff app source');
-html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="ck-api" content="1">');
+html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">
+<meta name="ck-api" content="1">
+<link rel="manifest" href="/staff.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/pwa/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/pwa/apple-touch-icon.png">
+<meta name="theme-color" content="#163f2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crave Kitchen">`);
 fs.writeFileSync(out, html);
 console.log('staff app synced →', path.relative(process.cwd(), out));
