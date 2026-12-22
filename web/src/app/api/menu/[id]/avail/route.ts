@@ -12,6 +12,7 @@ export const POST = handle(async (req, ctx) => {
   await db.$transaction(async (tx) => {
     const m = await tx.menuItem.findUnique({ where: { id } });
     if (!m) throw new HttpError(404, 'Dish not found.', 'not_found');
+    if (avail && m.price <= 0) throw new HttpError(409, 'An owner must enter a price first.', 'price_required');
     await tx.menuItem.update({ where: { id }, data: { avail } });
     await audit(tx, actorOf(me), avail ? 'Dish back on menu' : 'Dish sold out', 'menu', m.name);
   });

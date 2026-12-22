@@ -480,62 +480,45 @@ body.login-mode .shell{grid-template-columns:minmax(0,1fr)}
 /* ============ constants ============ */
 var KEY='crevkitchen_v1';
 var FRAMED=(function(){try{return window.self!==window.top}catch(e){return true}})();
-var CATS=["Mandi & Madfoon", "Al Faham & Grills", "Shawarma & Rolls", "Arabic Starters", "Breads & Rice", "Desserts", "Juices & Shakes", "Mojitos", "Tea & Drinks"];
+var CATS=["Biriyani - Rice", "Mandi - Rice", "Alfaham", "Fresh Juice", "Chinese", "Veg Curry", "Breads", "Tea"];
 var METHODS=['Cash','Card','UPI'];
 var TYPE={dine:'Dine-in',take:'Takeaway',del:'Delivery'};
 var KS={new:'New',preparing:'Preparing',ready:'Ready',served:'Served'};
 var DEFAULT_SETTINGS={name:'CRAVE KITCHEN',address:'',phone:'',gstin:'',gstRate:5,currency:'₹'};
-// Demo menu (Arabian / Kuzhimandi style). Generated from web/prisma/demo.ts — keep the two in sync.
+// Printed menu. Zero is an unset price, never a free dish.
 var MENU=[
- {"id":"m101","name":"Chicken Kuzhimandi","price":220,"cat":"Mandi & Madfoon","veg":false,"sizes":[{"n":"Quarter","p":220},{"n":"Half","p":420},{"n":"Full","p":820}]},
- {"id":"m102","name":"Al Faham Mandi","price":240,"cat":"Mandi & Madfoon","veg":false,"sizes":[{"n":"Quarter","p":240},{"n":"Half","p":460},{"n":"Full","p":880}]},
- {"id":"m103","name":"Shawai Mandi","price":240,"cat":"Mandi & Madfoon","veg":false,"sizes":[{"n":"Quarter","p":240},{"n":"Half","p":460},{"n":"Full","p":880}]},
- {"id":"m104","name":"Mutton Kuzhimandi","price":380,"cat":"Mandi & Madfoon","veg":false,"sizes":[{"n":"Quarter","p":380},{"n":"Half","p":740},{"n":"Full","p":1450}]},
- {"id":"m105","name":"Beef Kuzhimandi","price":300,"cat":"Mandi & Madfoon","veg":false,"sizes":[{"n":"Quarter","p":300},{"n":"Half","p":580},{"n":"Full","p":1120}]},
- {"id":"m106","name":"Chicken Madfoon","price":250,"cat":"Mandi & Madfoon","veg":false,"sizes":[{"n":"Quarter","p":250},{"n":"Half","p":480},{"n":"Full","p":920}]},
- {"id":"m107","name":"Mutton Madfoon","price":400,"cat":"Mandi & Madfoon","veg":false,"sizes":[{"n":"Quarter","p":400},{"n":"Half","p":780},{"n":"Full","p":1500}]},
- {"id":"m108","name":"Chicken Majboos","price":230,"cat":"Mandi & Madfoon","veg":false,"sizes":[{"n":"Quarter","p":230},{"n":"Half","p":440},{"n":"Full","p":840}]},
- {"id":"m109","name":"Fish Mandi","price":340,"cat":"Mandi & Madfoon","veg":false,"avail":false},
- {"id":"m110","name":"Al Faham Chicken","price":160,"cat":"Al Faham & Grills","veg":false,"sizes":[{"n":"Quarter","p":160},{"n":"Half","p":300},{"n":"Full","p":580}]},
- {"id":"m111","name":"Peri Peri Al Faham","price":170,"cat":"Al Faham & Grills","veg":false,"sizes":[{"n":"Quarter","p":170},{"n":"Half","p":320},{"n":"Full","p":620}]},
- {"id":"m112","name":"Shawai Chicken","price":160,"cat":"Al Faham & Grills","veg":false,"sizes":[{"n":"Quarter","p":160},{"n":"Half","p":300},{"n":"Full","p":580}]},
- {"id":"m113","name":"Shish Tawook","price":260,"cat":"Al Faham & Grills","veg":false},
- {"id":"m114","name":"Mixed Grill Platter","price":890,"cat":"Al Faham & Grills","veg":false},
- {"id":"m115","name":"Chicken Shawarma Roll","price":120,"cat":"Shawarma & Rolls","veg":false},
- {"id":"m116","name":"Spicy Shawarma Roll","price":130,"cat":"Shawarma & Rolls","veg":false},
- {"id":"m117","name":"Chicken Shawarma Plate","price":220,"cat":"Shawarma & Rolls","veg":false},
- {"id":"m118","name":"Beef Shawarma Roll","price":140,"cat":"Shawarma & Rolls","veg":false},
- {"id":"m119","name":"Falafel Wrap","price":120,"cat":"Shawarma & Rolls","veg":true},
- {"id":"m120","name":"Hummus","price":150,"cat":"Arabic Starters","veg":true},
- {"id":"m121","name":"Mutabal","price":160,"cat":"Arabic Starters","veg":true},
- {"id":"m122","name":"Falafel (6 pc)","price":170,"cat":"Arabic Starters","veg":true},
- {"id":"m123","name":"Fattoush Salad","price":160,"cat":"Arabic Starters","veg":true},
- {"id":"m124","name":"Tabbouleh","price":160,"cat":"Arabic Starters","veg":true},
- {"id":"m125","name":"Lentil Soup (Shorba)","price":120,"cat":"Arabic Starters","veg":true},
- {"id":"m126","name":"Garlic Toum Dip","price":30,"cat":"Arabic Starters","veg":true},
- {"id":"m127","name":"Kuboos (2 pc)","price":20,"cat":"Breads & Rice","veg":true},
- {"id":"m128","name":"Kerala Porotta","price":25,"cat":"Breads & Rice","veg":true},
- {"id":"m129","name":"Mandi Rice","price":140,"cat":"Breads & Rice","veg":true},
- {"id":"m130","name":"Ghee Rice","price":150,"cat":"Breads & Rice","veg":true},
- {"id":"m131","name":"Kunafa","price":220,"cat":"Desserts","veg":true},
- {"id":"m132","name":"Umm Ali","price":180,"cat":"Desserts","veg":true},
- {"id":"m133","name":"Baklava (4 pc)","price":200,"cat":"Desserts","veg":true},
- {"id":"m134","name":"Mango Falooda","price":170,"cat":"Desserts","veg":true},
- {"id":"m135","name":"Lime Mint","price":60,"cat":"Juices & Shakes","veg":true,"sizes":[{"n":"Small","p":60},{"n":"Medium","p":80},{"n":"Large","p":100}]},
- {"id":"m136","name":"Avocado Shake","price":140,"cat":"Juices & Shakes","veg":true,"sizes":[{"n":"Small","p":140},{"n":"Medium","p":180},{"n":"Large","p":220}]},
- {"id":"m137","name":"Sharjah Shake","price":120,"cat":"Juices & Shakes","veg":true,"sizes":[{"n":"Small","p":120},{"n":"Medium","p":150},{"n":"Large","p":190}]},
- {"id":"m138","name":"Fresh Orange Juice","price":100,"cat":"Juices & Shakes","veg":true,"sizes":[{"n":"Small","p":100},{"n":"Medium","p":130},{"n":"Large","p":160}]},
- {"id":"m139","name":"Mango Shake","price":110,"cat":"Juices & Shakes","veg":true,"sizes":[{"n":"Small","p":110},{"n":"Medium","p":140},{"n":"Large","p":170}]},
- {"id":"m140","name":"Classic Mojito","price":110,"cat":"Mojitos","veg":true,"sizes":[{"n":"Small","p":110},{"n":"Medium","p":140},{"n":"Large","p":170}]},
- {"id":"m141","name":"Blue Curacao Mojito","price":120,"cat":"Mojitos","veg":true,"sizes":[{"n":"Small","p":120},{"n":"Medium","p":150},{"n":"Large","p":180}]},
- {"id":"m142","name":"Passion Fruit Mojito","price":120,"cat":"Mojitos","veg":true,"sizes":[{"n":"Small","p":120},{"n":"Medium","p":150},{"n":"Large","p":180}]},
- {"id":"m143","name":"Sulaimani","price":30,"cat":"Tea & Drinks","veg":true},
- {"id":"m144","name":"Arabic Coffee (Gahwa)","price":60,"cat":"Tea & Drinks","veg":true},
- {"id":"m145","name":"Masala Tea","price":40,"cat":"Tea & Drinks","veg":true},
- {"id":"m146","name":"Mineral Water","serveDirect":true,"price":30,"cat":"Tea & Drinks","veg":true}
+  {"id": "m1001", "name": "Chicken Biriyani", "cat": "Biriyani - Rice", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1002", "name": "Beef Biriyani", "cat": "Biriyani - Rice", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m103", "name": "Shawai Mandi", "cat": "Mandi - Rice", "veg": false, "price": 0, "avail": false, "photo": "/dishes/m103.jpg"},
+  {"id": "m110", "name": "Normal Alfaham", "cat": "Alfaham", "veg": false, "price": 0, "avail": false, "photo": "/dishes/m110.jpg"},
+  {"id": "m111", "name": "Peri Peri Alfaham", "cat": "Alfaham", "veg": false, "price": 0, "avail": false, "photo": "/dishes/m111.jpg"},
+  {"id": "m1006", "name": "Honey Alfaham", "cat": "Alfaham", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1007", "name": "Pepper Alfaham", "cat": "Alfaham", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1008", "name": "Lemon Alfaham", "cat": "Alfaham", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1009", "name": "Kondattam Alfaham", "cat": "Alfaham", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1010", "name": "Pollichathu Alfaham", "cat": "Alfaham", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1011", "name": "Pineapple Juice", "cat": "Fresh Juice", "veg": true, "price": 0, "avail": false, "photo": ""},
+  {"id": "m138", "name": "Orange Juice", "cat": "Fresh Juice", "veg": true, "price": 0, "avail": false, "photo": "/dishes/m138.jpg"},
+  {"id": "m1013", "name": "Grape Juice", "cat": "Fresh Juice", "veg": true, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1014", "name": "Apple Juice", "cat": "Fresh Juice", "veg": true, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1015", "name": "Lime Juice", "cat": "Fresh Juice", "veg": true, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1016", "name": "Chicken Chilli", "cat": "Chinese", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1017", "name": "Beef Chilli", "cat": "Chinese", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1018", "name": "Beef Roast", "cat": "Chinese", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1019", "name": "Beef Fry", "cat": "Chinese", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1020", "name": "Chicken Kondattam", "cat": "Chinese", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1021", "name": "Beef Kondattam", "cat": "Chinese", "veg": false, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1022", "name": "Veg Kuruma", "cat": "Veg Curry", "veg": true, "price": 0, "avail": false, "photo": ""},
+  {"id": "m128", "name": "Parotta", "cat": "Breads", "veg": true, "price": 0, "avail": false, "photo": "/dishes/m128.jpg"},
+  {"id": "m1024", "name": "Chappathi", "cat": "Breads", "veg": true, "price": 0, "avail": false, "photo": ""},
+  {"id": "m127", "name": "Kuboos", "cat": "Breads", "veg": true, "price": 0, "avail": false, "photo": "/dishes/m127.jpg"},
+  {"id": "m1026", "name": "Mint Tea", "cat": "Tea", "veg": true, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1027", "name": "Lemon Tea", "cat": "Tea", "veg": true, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1028", "name": "Black Tea", "cat": "Tea", "veg": true, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1029", "name": "Coffee", "cat": "Tea", "veg": true, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1030", "name": "Horlicks", "cat": "Tea", "veg": true, "price": 0, "avail": false, "photo": ""},
+  {"id": "m1031", "name": "Boost", "cat": "Tea", "veg": true, "price": 0, "avail": false, "photo": ""}
 ];
-var NAMES=['Aarav Sharma','Priya Nair','Rohan Gupta','Sneha Iyer','Vikram Singh','Ananya Das','Karan Mehta','Neha Kapoor','Arjun Reddy','Ishita Bose','Rahul Verma','Pooja Joshi','Siddharth Rao','Meera Pillai','Aditya Kulkarni','Riya Sen','Farhan Khan','Divya Menon','Kabir Malhotra','Tanvi Shah'];
-var NOTES=['less spicy','no onion','extra spicy','no garlic','jain','well done','less oil','extra butter'];
 
 /* ============ utils ============ */
 function $(s,r){return (r||document).querySelector(s)}
@@ -620,7 +603,6 @@ function save(){if(MODE!=='local')return;try{localStorage.setItem(KEY,JSON.strin
 function audit(action,ref,detail){if(MODE!=='local')return;S.audit=S.audit||[];S.audit.unshift({at:Date.now(),action:action,ref:ref||'',detail:detail||''});if(S.audit.length>1500)S.audit.length=1500}
 
 /* ============ seed ============ */
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function baseData(){
   var tables=[];
   for(var i=1;i<=8;i++)tables.push({id:'A'+i,name:'A'+i,zone:'Hall A',seats:4});
@@ -630,53 +612,6 @@ function baseData(){
     menu:MENU.map(function(m){return{id:m.id,name:m.name,price:m.price,cat:m.cat,serveDirect:!!m.serveDirect,veg:!!m.veg,avail:m.avail!==false,sizes:m.sizes?clone(m.sizes):null}}),
     tables:tables,orders:[],counters:{order:0,kot:0},audit:[]};
 }
-function seedData(){
-  var D=baseData(),R=mulberry32(20261116);
-  function ri(a,b){return a+Math.floor(R()*(b-a+1))}
-  function pick(a){return a[Math.floor(R()*a.length)]}
-  var W={'Mandi & Madfoon':2.4,'Al Faham & Grills':1.5,'Shawarma & Rolls':1.3,'Arabic Starters':0.9,'Breads & Rice':1.4,'Desserts':0.6,'Juices & Shakes':1.2,'Mojitos':0.9,'Tea & Drinks':0.8};
-  var byCat={};D.menu.forEach(function(m){(byCat[m.cat]=byCat[m.cat]||[]).push(m)});
-  function pickCat(){var tot=0,k;for(k in W)tot+=W[k];var r=R()*tot;for(k in W){r-=W[k];if(r<=0)return k}return 'Mandi & Madfoon'}
-  function makeItems(n){var lines=[];for(var j=0;j<n;j++){var cat=pickCat(),m=pick(byCat[cat].filter(function(x){return x.avail}));if(!m)continue;var z=sizesOf(m),sz=z.length?pick(z):null;var ex=lines.filter(function(l){return l.mid===m.id&&(l.size||'')===(sz?sz.n:'')})[0];var q=cat==='Breads & Rice'?ri(1,4):(R()<0.8?1:2);
-    if(ex)ex.qty+=q;else lines.push({mid:m.id,name:m.name,size:sz?sz.n:'',price:sz?sz.p:m.price,cat:m.cat,veg:m.veg,qty:q,note:R()<0.08?pick(NOTES):'',done:true})}if(!lines.length)return makeItems(n);return lines}
-  function phone(){return pick(['9','8','7'])+String(ri(100000000,999999999))}
-  var now=Date.now(),t0=keyDate(todayKey()),drafts=[];
-  for(var d=13;d>=0;d--){
-    var day0=new Date(t0);day0.setDate(day0.getDate()-d);var base=day0.getTime();
-    var dow=day0.getDay(),n=ri(26,42)+((dow===0||dow===6)?ri(3,6):0);
-    for(var k=0;k<n;k++){
-      var r=R(),mins;
-      if(r<0.42)mins=12*60+ri(0,170);else if(r<0.86)mins=19*60+ri(0,210);else mins=pick([ri(10*60+45,11*60+59),ri(15*60,18*60+50)]);
-      var created=base+mins*60000+ri(0,59)*1000;
-      var tr=R(),type=tr<0.62?'dine':tr<0.88?'take':'del';
-      var dur=type==='dine'?ri(35,75):type==='take'?ri(10,20):ri(15,30);
-      var paidAt=Math.min(created+dur*60000,base+(23*60+40)*60000);
-      if(paidAt>now)continue;
-      var items=makeItems(type==='dine'?ri(2,6):ri(1,4));
-      var discOn=R()<0.1;var tt=calcTotals(items,'pct',discOn?5:0,5);
-      var mr=R(),method=mr<0.44?'UPI':mr<0.74?'Card':'Cash';
-      var cust=type==='dine'?'':pick(NAMES);
-      drafts.push({type:type,tableId:type==='dine'?pick(D.tables).id:null,customer:cust,phone:type==='dine'?'':(type==='del'||R()<0.5?phone():''),items:items,status:'paid',ks:'served',createdAt:created,paidAt:paidAt,method:method,sub:tt.sub,disc:tt.disc,discLabel:discOn?'5%':'',tax:tt.tax,total:tt.total,gst:5});
-    }
-  }
-  // live tickets for right now
-  function live(type,tableId,minsAgo,ks,doneCount,lines){
-    var items=makeItems(lines).map(function(it,i){it.done=ks==='ready'||ks==='served'||i<doneCount;return it});
-    if(items.length&&!items[0].note&&ks!=='served')items[0].note=pick(NOTES);
-    var tt=calcTotals(items,'pct',0,5);
-    drafts.push({type:type,tableId:tableId,customer:type==='dine'?'':pick(NAMES),phone:type==='dine'?'':phone(),items:items,status:'running',ks:ks,createdAt:now-minsAgo*60000-ri(0,50)*1000,paidAt:null,method:null,sub:tt.sub,disc:tt.disc,discLabel:'',tax:tt.tax,total:tt.total,gst:5});
-  }
-  live('dine','A3',4,'new',0,4);
-  live('take',null,13,'preparing',1,3);
-  live('dine','B2',22,'ready',0,3);
-  live('dine','G1',48,'served',0,6);
-  drafts.sort(function(a,b){return a.createdAt-b.createdAt});
-  drafts.forEach(function(o,i){o.no=i+1;o.kotNo=i+1;o.id='o'+(i+1);o.day=dkey(o.createdAt);o.items.forEach(function(it){it.kot=i+1})});
-  D.orders=drafts;D.counters={order:drafts.length,kot:drafts.length};
-  D.audit=[{at:now,action:'Demo data created',ref:'',detail:drafts.length+' bills over 14 days'}];
-  return D;
-}
-
 /* ============ selectors ============ */
 function menuCats(){var have={};S.menu.forEach(function(m){have[m.cat]=1});return CATS.filter(function(c){return have[c]}).concat(Object.keys(have).filter(function(c){return CATS.indexOf(c)<0}))}
 function sizesOf(m){return m&&Array.isArray(m.sizes)?m.sizes:[]}
@@ -684,7 +619,7 @@ function priceFor(m,size){var z=sizesOf(m);if(!z.length)return m.price;for(var i
 function itName(it){return it.name+(it.size?' ('+it.size+')':'')}
 function safePhoto(u){return typeof u==='string'&&/^\/[A-Za-z0-9_\/.?=&-]{1,200}$/.test(u)?u:''}
 function photoTag(m,cls){var u=safePhoto(m&&m.photo);return u?'<img class="'+(cls||'th')+'" src="'+esc(u)+'" alt="" loading="lazy">':''}
-function priceLabel(m){var z=sizesOf(m);return(z.length>1?'from ':'')+fm(z.length?Math.min.apply(null,z.map(function(x){return x.p})):m.price)}
+function priceLabel(m){if(!m.price)return 'Price pending';var z=sizesOf(m);return(z.length>1?'from ':'')+fm(z.length?Math.min.apply(null,z.map(function(x){return x.p})):m.price)}
 function sizePick(mid,t){var m=menuById(mid);if(!m)return;openModal('<div class="mh"><div><div class="eyebrow">Choose size</div><h2>'+esc(m.name)+'</h2></div><button class="x" data-act="modal-close" aria-label="Close">×</button></div><div class="mb"><div class="szpick">'+sizesOf(m).map(function(z){return '<button data-act="size-pick" data-mid="'+esc(m.id)+'" data-size="'+esc(z.n)+'" data-t="'+t+'"><span>'+esc(z.n)+'</span><span>'+fm(z.p)+'</span></button>'}).join('')+'</div></div>')}
 function addLineTo(list,mid,size){var l=list.filter(function(x){return x.mid===mid&&(x.size||'')===size&&!x.note})[0];if(l)l.qty=Math.min(99,l.qty+1);else list.push({mid:mid,size:size,qty:1,note:''})}
 function menuById(id){for(var i=0;i<S.menu.length;i++)if(S.menu[i].id===id)return S.menu[i];return null}
@@ -855,7 +790,7 @@ function gridHTML(){
   var list=S.menu.filter(function(m){return(ui.pos.cat==='All'||m.cat===ui.pos.cat)&&(!q||m.name.toLowerCase().indexOf(q)>=0)});
   if(!list.length)return '<div style="grid-column:1/-1">'+emptyState('No dishes match','Try another category or search word.','pos')+'</div>';
   return list.map(function(m){return '<button class="tile" data-act="add" data-mid="'+m.id+'" '+(m.avail?'':'disabled aria-disabled="true"')+'>'+(inCart[m.id]?'<span class="q">'+inCart[m.id]+'</span>':'')+photoTag(m)+
-    '<span class="nm">'+esc(m.name)+'</span>'+(m.serveDirect?'<span class="sz">Serve directly</span>':'')+(sizesOf(m).length?'<span class="sz">'+sizesOf(m).map(function(z){return esc(z.n)}).join(' · ')+'</span>':'')+'<span class="ft"><span class="row" style="gap:6px"><span class="vm'+(m.veg?'':' nv')+'" title="'+(m.veg?'Veg':'Non-veg')+'"></span>'+(m.avail?'':'<span class="so">Sold out</span>')+'</span><span class="pr">'+priceLabel(m)+'</span></span></button>'}).join('');
+    '<span class="nm">'+esc(m.name)+'</span>'+(m.serveDirect?'<span class="sz">Serve directly</span>':'')+(sizesOf(m).length?'<span class="sz">'+sizesOf(m).map(function(z){return esc(z.n)}).join(' · ')+'</span>':'')+'<span class="ft"><span class="row" style="gap:6px"><span class="vm'+(m.veg?'':' nv')+'" title="'+(m.veg?'Veg':'Non-veg')+'"></span>'+(m.avail||!m.price?'':'<span class="so">Sold out</span>')+'</span><span class="pr">'+priceLabel(m)+'</span></span></button>'}).join('');
 }
 function cartCalc(){var items=ui.pos.items.map(function(l){var m=menuById(l.mid);return{price:m?(priceFor(m,l.size)||0):0,qty:l.qty}});return calcTotals(items,ui.pos.discType,ui.pos.discVal,S.settings.gstRate)}
 function fabLabel(){var n=ui.pos.items.reduce(function(s,l){return s+l.qty},0);return n?'View cart · '+n+' item'+(n>1?'s':'')+' · '+fm(cartCalc().total):'Cart is empty'}
@@ -878,7 +813,7 @@ function totalsHTML(){var t=cartCalc(),g=S.settings.gstRate;return '<div><span>S
 function groupZones(list){var z=[],m={};list.forEach(function(t){if(!m[t.zone]){m[t.zone]={zone:t.zone,list:[]};z.push(m[t.zone])}m[t.zone].list.push(t)});return z}
 function refreshPos(){if(ui.view!=='pos')return;var g=$('#menu-grid'),c=$('#cart'),f=$('#cart-fab');if(g)g.innerHTML=gridHTML();if(c)c.innerHTML=cartHTML();if(f)f.textContent=fabLabel()}
 function buildItems(lines){
-  var items=[];for(var i=0;i<lines.length;i++){var l=lines[i],m=menuById(l.mid);if(!m||!m.avail)return{err:(m?m.name:'An item')+' is sold out. Remove it to continue.'};var pr=priceFor(m,l.size||'');if(pr==null)return{err:'Choose a size for '+m.name+'. Remove it and add it again.'};items.push({mid:m.id,name:m.name,size:sizesOf(m).length?l.size:'',price:pr,cat:m.cat,veg:m.veg,qty:l.qty,note:(l.note||'').trim(),serveDirect:!!m.serveDirect,done:!!m.serveDirect})}
+  var items=[];for(var i=0;i<lines.length;i++){var l=lines[i],m=menuById(l.mid);if(!m||!m.price||!m.avail)return{err:(m?m.name:'An item')+' is sold out. Remove it to continue.'};var pr=priceFor(m,l.size||'');if(pr==null)return{err:'Choose a size for '+m.name+'. Remove it and add it again.'};items.push({mid:m.id,name:m.name,size:sizesOf(m).length?l.size:'',price:pr,cat:m.cat,veg:m.veg,qty:l.qty,note:(l.note||'').trim(),serveDirect:!!m.serveDirect,done:!!m.serveDirect})}
   return{items:items};
 }
 function placeOrder(btn){
@@ -1217,7 +1152,7 @@ function wGrid(){
   var q=ui.w.q.trim().toLowerCase(),inCart={};ui.w.items.forEach(function(l){inCart[l.mid]=(inCart[l.mid]||0)+l.qty});
   var list=S.menu.filter(function(m){return(ui.w.cat==='All'||m.cat===ui.w.cat)&&(!q||m.name.toLowerCase().indexOf(q)>=0)});
   if(!list.length)return '<div style="grid-column:1/-1">'+emptyState('No dishes match','Try another category or search word.','pos')+'</div>';
-  return list.map(function(m){return '<button class="tile" data-act="w-item" data-mid="'+m.id+'" '+(m.avail?'':'disabled')+'>'+(inCart[m.id]?'<span class="q">'+inCart[m.id]+'</span>':'')+photoTag(m)+'<span class="nm">'+esc(m.name)+'</span>'+(m.serveDirect?'<span class="sz">Serve directly</span>':'')+(sizesOf(m).length?'<span class="sz">'+sizesOf(m).map(function(z){return esc(z.n)}).join(' · ')+'</span>':'')+'<span class="ft"><span class="row" style="gap:6px"><span class="vm'+(m.veg?'':' nv')+'"></span>'+(m.avail?'':'<span class="so">Sold out</span>')+'</span><span class="pr">'+priceLabel(m)+'</span></span></button>'}).join('');
+  return list.map(function(m){return '<button class="tile" data-act="w-item" data-mid="'+m.id+'" '+(m.avail?'':'disabled')+'>'+(inCart[m.id]?'<span class="q">'+inCart[m.id]+'</span>':'')+photoTag(m)+'<span class="nm">'+esc(m.name)+'</span>'+(m.serveDirect?'<span class="sz">Serve directly</span>':'')+(sizesOf(m).length?'<span class="sz">'+sizesOf(m).map(function(z){return esc(z.n)}).join(' · ')+'</span>':'')+'<span class="ft"><span class="row" style="gap:6px"><span class="vm'+(m.veg?'':' nv')+'"></span>'+(m.avail||!m.price?'':'<span class="so">Sold out</span>')+'</span><span class="pr">'+priceLabel(m)+'</span></span></button>'}).join('');
 }
 function wFoot(){var n=ui.w.items.reduce(function(s,l){return s+l.qty},0),sub=ui.w.items.reduce(function(s,l){var m=menuById(l.mid);return s+(m?(priceFor(m,l.size)||0)*l.qty:0)},0);
   return '<div><button class="btn primary lg" data-act="w-review" '+(n?'':'disabled')+'>'+(n?'Review · '+n+' item'+(n>1?'s':'')+' · '+fm(sub):'Tap dishes to add them')+'</button></div>'}
@@ -1279,6 +1214,7 @@ function stockRows(){
   var q=$('#stock-search').value.trim().toLowerCase();
   var list=S.menu.filter(function(m){return (m.name+' '+m.cat).toLowerCase().includes(q)});
   $('#stock-list').innerHTML=list.map(function(m){
+    if(!m.price)return '<div class="stock-row"><div class="grow">'+esc(m.name)+'</div><span class="stock-tag out">Needs price</span></div>';
     return '<div class="stock-row"><div class="grow"><b>'+esc(m.name)+'</b><br><small class="muted">'+esc(m.cat)+'</small></div>'+
       '<span class="stock-tag '+(m.avail?'':'out')+'">'+(m.avail?'Available':'Sold out')+'</span>'+
       '<button class="btn sm '+(m.avail?'':'primary')+'" data-act="stock-toggle" data-id="'+esc(m.id)+'" data-next="'+(!m.avail)+'" aria-label="'+(m.avail?'Mark sold out: ':'Make available: ')+esc(m.name)+'">'+(m.avail?'Mark sold out':'Make available')+'</button></div>';
@@ -1293,7 +1229,7 @@ function stockPanel(){
 }
 function stockToggle(el){
   var m=menuById(el.dataset.id);
-  if(!m||!perm('menu.avail')||!canAct()||el.disabled)return;
+  if(!m||!m.price||!perm('menu.avail')||!canAct()||el.disabled)return;
   var next=el.dataset.next==='true',prior=m.avail;
   el.disabled=true;
   m.avail=next;
@@ -1307,7 +1243,7 @@ function stockToggle(el){
 }
 
 function vKitchen(){
-  if(perm('menu.avail'))$('#view-actions').innerHTML='<button class="btn primary" data-act="stock-open">Item availability · '+S.menu.filter(function(m){return !m.avail}).length+' sold out</button>';
+  if(perm('menu.avail'))$('#view-actions').innerHTML='<button class="btn primary" data-act="stock-open">Item availability · '+S.menu.filter(function(m){return m.price>0&&!m.avail}).length+' sold out</button>';
   var live=S.orders.filter(function(o){return o.status!=='cancelled'&&o.ks!=='served'&&hasPrep(o)}).sort(function(a,b){return a.createdAt-b.createdAt});
   $('#view-sub').textContent='Timers refresh every 30 seconds · tap a dish to mark it prepared';
   var cols=[['new','New'],['preparing','Preparing'],['ready','Ready']];
@@ -1588,7 +1524,7 @@ function vSetup(){
       '<div class="eyebrow" style="margin:18px 0 8px">Display mode · This device</div><div class="seg" role="group" aria-label="Theme">'+[['light','Light'],['dark','Dark'],['auto','Match device']].map(function(x){return '<button data-act="theme" data-t="'+x[0]+'" class="'+(getTheme()===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+installButton()+'</div>'+
       (MODE==='api'&&CAN_ADMIN?'<div class="card"><h3>Customer QR ordering</h3><label class="chk" style="margin-bottom:10px"><input type="checkbox" id="req-approval" data-ch="req-approval" '+(S.settings.requireApproval!==false?'checked':'')+'> Staff must accept customer orders before the kitchen sees them</label><a class="btn" href="/qr" target="_blank" rel="noopener">Print table QR codes</a></div><div class="card"><h3>Staff, roles & PINs</h3><div id="staff-box"><button class="btn" data-act="staff-load">Manage staff</button></div></div>':'')+
       (MODE==='shared'?'<div class="card"><h3>Live sync <small>'+esc(syncText())+'</small></h3><p style="margin:0 0 8px;font-size:13px">Every phone and tablet that opens this link shares the same orders, kitchen board and tables in real time.</p><ul class="vlist"><li>• Waiters: open the link and tap <b>Waiter</b> in the menu.</li><li>• Kitchen tablet: open the link and tap <b>Kitchen</b>.</li><li>• Staff who take orders need <b>Contributor</b> access (page Share menu). Only the owner and editors can change prices and the profile.</li></ul></div>':'')+
-      '<div class="card"><h3>Backup & data</h3><div style="display:grid;gap:8px">'+(perm('data.export')?'<button class="btn" data-act="export-json">Export backup (JSON)</button>':'')+''+(MODE==='local'?'<button class="btn" data-act="import-json">Import backup</button><button class="btn" data-act="reset-demo">Reset demo data</button>':'')+(MODE==='api'?'<button class="btn" data-act="logout">Log out</button>':'')+((MODE==='local'||CAN_ADMIN)?'<button class="btn danger" data-act="erase-data">Erase sales data</button>':'')+'</div><p class="muted" style="font-size:12px;margin:10px 0 0">'+(MODE==='api'?'Data is stored safely on the server. Export a backup regularly.':MODE==='shared'?'Shared data is stored with this link. Export a backup at the end of every day; the backup holds the last 60 days.':'Data is saved in this browser only. Export a backup at the end of every day.'+(STORAGE_OK?'':' <b class="down">This browser is not saving data right now.</b>'))+'</p></div>'+
+      '<div class="card"><h3>Backup & data</h3><div style="display:grid;gap:8px">'+(perm('data.export')?'<button class="btn" data-act="export-json">Export backup (JSON)</button>':'')+''+(MODE==='local'?'<button class="btn" data-act="import-json">Import backup</button>':'')+(MODE==='api'?'<button class="btn" data-act="logout">Log out</button>':'')+((MODE==='local'||CAN_ADMIN)?'<button class="btn danger" data-act="erase-data">Erase sales data</button>':'')+'</div><p class="muted" style="font-size:12px;margin:10px 0 0">'+(MODE==='api'?'Data is stored safely on the server. Export a backup regularly.':MODE==='shared'?'Shared data is stored with this link. Export a backup at the end of every day; the backup holds the last 60 days.':'Data is saved in this browser only. Export a backup at the end of every day.'+(STORAGE_OK?'':' <b class="down">This browser is not saving data right now.</b>'))+'</p></div>'+
       '<div class="card"><h3>Integrity check <small>Bill maths and numbering</small></h3><div id="verify-out"><p class="muted" style="font-size:13px;margin:0 0 10px">Recalculates every bill and checks numbering, tables and payments.</p></div><button class="btn primary" data-act="run-verify">Run check</button></div>'+
       '<div class="card"><h3>Activity log <small>Latest 80</small></h3><div class="log">'+log+'</div></div>'+
     '</div></div>';
@@ -1617,7 +1553,7 @@ function itemOptions(list,value){
   return list.map(function(s){return '<option'+(s===value?' selected':'')+'>'+esc(s)+'</option>'}).join('');
 }
 function menuPanel(){
-  return '<section class="card s7"><div class="row"><div class="grow"><h3 style="margin:0">Menu</h3><span class="item-help">'+S.menu.length+' items · '+S.menu.filter(function(m){return !m.avail}).length+' sold out</span></div>'+
+  return '<section class="card s7"><div class="row"><div class="grow"><h3 style="margin:0">Menu</h3><span class="item-help">'+S.menu.length+' items · '+S.menu.filter(function(m){return !m.price}).length+' need pricing · '+S.menu.filter(function(m){return m.price>0&&!m.avail}).length+' sold out</span></div>'+
     (CAN_ADMIN?'<button class="btn primary" data-act="item-new">+ Add item</button>':'')+'</div>'+
     '<div class="menu-tools"><input type="search" class="in" data-in="item-query" aria-label="Search menu" placeholder="Search items" value="'+esc(menuQuery)+'">'+
     '<select class="in" aria-label="Filter by category" data-ch="item-filter"><option value="">All categories</option>'+itemOptions(menuCats(),menuCategory)+'</select></div>'+
@@ -1626,13 +1562,13 @@ function menuPanel(){
 function menuRows(){
   var q=menuQuery.toLowerCase().trim();
   return S.menu.filter(function(m){return (!menuCategory||m.cat===menuCategory)&&m.name.toLowerCase().includes(q)}).map(function(m){
-    var sizes=sizesOf(m),detail=sizes.length?sizes.map(function(z){return esc(z.n)+' '+fm(z.p)}).join(' · '):fm(m.price);
-    var status=m.avail?'Available':'Sold out',name=esc(m.name);
+    var sizes=sizesOf(m),detail=sizes.length?sizes.map(function(z){return esc(z.n)+' '+fm(z.p)}).join(' · '):m.price?fm(m.price):'Set price';
+    var status=!m.price?'Needs price':m.avail?'Available':'Sold out',name=esc(m.name);
     return '<div class="dish-row" id="dish-'+esc(m.id)+'">'+(photoTag(m,'dish-img')||'<span class="dish-img" aria-hidden="true">'+esc(m.name.charAt(0))+'</span>')+
       '<div class="dish-info"><div><span class="vm'+(m.veg?'':' nv')+'" aria-label="'+(m.veg?'Veg':'Non-veg')+'"></span> <b>'+name+'</b></div><small>'+esc(m.cat)+'</small><b>'+detail+'</b>'+
       '<div class="row"><span class="stock-tag '+(m.avail?'':'out')+'">'+status+'</span><small>'+(m.serveDirect?'Serve directly':'Kitchen')+'</small></div></div>'+
       '<div class="dish-actions">'+(CAN_ADMIN?'<button class="btn sm" data-act="item-edit" data-id="'+esc(m.id)+'" aria-label="Edit '+name+'">Edit</button>':'')+
-      (perm('menu.avail')?'<label class="switch"><input type="checkbox" data-ch="menu-avail" data-id="'+esc(m.id)+'" '+(m.avail?'checked':'')+' aria-label="'+name+' available"><span></span></label>':'')+'</div></div>';
+      (m.price>0&&perm('menu.avail')?'<label class="switch"><input type="checkbox" data-ch="menu-avail" data-id="'+esc(m.id)+'" '+(m.avail?'checked':'')+' aria-label="'+name+' available"><span></span></label>':'')+'</div></div>';
   }).join('')||'<p class="muted">No items match these filters.</p>';
 }
 function filterMenu(){var list=$('#item-list');list.innerHTML=menuRows();list.scrollTop=0}
@@ -1653,12 +1589,13 @@ function itemEditor(id){
     '<fieldset class="mb" id="item-fields"><div class="field"><label for="item-name">Item name</label><input class="in" required maxlength="60" id="item-name" value="'+esc(m.name)+'"></div>'+
     '<div class="item-fields">'+itemSelect('item-cat','Category',itemCategories(),m.cat)+itemSelect('item-type','Type',['Veg','Non-veg'],m.veg?'Veg':'Non-veg')+'</div>'+
     itemSelect('item-mode','Pricing',modes,modes[kind])+
-    '<div id="item-single">'+itemPrice('item-price','Price ('+esc(cur())+')',m.price)+'</div>'+
+    '<div id="item-single">'+itemPrice('item-price','Price ('+esc(cur())+')',m.price||'')+'</div>'+
     SIZE_FAM.map(function(f,i){return '<div id="item-group-'+i+'"><div class="size-grid">'+f.map(function(n){
       var size=z.find(function(v){return v.n===n});return itemPrice('price-'+n,n,size?size.p:'');
     }).join('')+'</div><small class="item-help">Enter prices in '+esc(cur())+'. Leave unused sizes blank.</small></div>'}).join('')+
     '<div class="item-fields">'+itemSelect('item-prep','Preparation',['Send to kitchen','Serve directly'],m.serveDirect?'Serve directly':'Send to kitchen')+
-    itemSelect('item-stock','Availability',['Available','Sold out'],m.avail?'Available':'Sold out')+'</div>'+
+    itemSelect('item-stock','Availability',['Available','Sold out'],m.avail||!m.price?'Available':'Sold out')+'</div>'+
+    (m.price===0?'<div class="note-box">Enter a price to make this item available. Choose Sold out to keep it off sale.</div>':'')+
     '<small class="item-help">Direct items are marked served when ordered. Changes apply to new orders only.</small>'+
     (MODE==='api'?'<div class="item-photo"><div id="item-preview"></div><div class="field grow"><label for="item-file">Photo (optional)</label><input class="in" type="file" id="item-file" data-ch="item-file" accept="image/*"><button type="button" class="btn sm" id="item-remove" data-act="item-remove">Remove photo</button></div></div>':'')+
     '</fieldset><div class="mf"><div class="item-error" role="alert" id="item-error"></div><button class="btn" type="button" data-act="modal-close">Cancel</button><button id="item-save" class="btn primary" type="submit">'+(id?'Save changes':'Add item')+'</button></div></form>');
@@ -1783,7 +1720,7 @@ function importText(txt){
   var bad=verifyData(d).filter(function(r){return !r.ok});
   if(bad.length)return toast('Import stopped: this backup fails '+bad.length+' integrity check(s), e.g. "'+bad[0].label+'".','err');
   confirmDlg({title:'Replace all data with this backup?',body:'The backup has '+d.orders.length+' bills and '+d.menu.length+' dishes, and it passed the integrity check. Your current data will be overwritten.',ok:'Replace data',danger:true}).then(function(y){
-    if(!y)return;d.audit=d.audit||[];S=d;audit('Backup imported','',d.orders.length+' bills');save();closeModal();toast('Backup imported');render()});
+    if(!y)return;d.audit=d.audit||[];d.printedMenu=true;S=d;audit('Backup imported','',d.orders.length+' bills');save();closeModal();toast('Backup imported');render()});
 }
 
 /* ============ modal / confirm / toast ============ */
@@ -1904,7 +1841,7 @@ var A={
   'import-json':function(){if(MODE!=='local')return;openModal('<div class="mh"><div><div class="eyebrow">Restore</div><h2>Import backup</h2></div><button class="x" data-act="modal-close" aria-label="Close">×</button></div><div class="mb"><div class="field"><label for="import-file">Choose a backup file (.json)</label><input type="file" class="in" id="import-file" accept=".json,application/json" data-ch="import-file" style="padding-top:8px"></div><div class="field"><label for="import-text">…or paste the backup text</label><textarea class="in" id="import-text" placeholder="{&quot;v&quot;:1, …}"></textarea></div></div><div class="mf"><button class="btn primary" data-act="import-paste">Import pasted text</button></div>')},
   'import-paste':function(){var t=$('#import-text').value.trim();if(!t)return toast('Paste the backup text first.','warn');importText(t)},
   'copy-export':function(){var ta=$('#export-text');var txt=ta.value;var done=function(){toast('Copied to clipboard')};try{navigator.clipboard.writeText(txt).then(done,function(){ta.select();toast('Text selected. Press Ctrl/Cmd + C to copy.','warn')})}catch(e){ta.select();toast('Text selected. Press Ctrl/Cmd + C to copy.','warn')}},
-  'reset-demo':function(){if(MODE!=='local')return;confirmDlg({title:'Reset to demo data?',body:'All current bills, menu changes and settings are replaced with fresh demo data. Export a backup first if you need it.',ok:'Reset demo data',danger:true}).then(function(y){if(!y)return;S=seedData();save();ui.pos=freshCart('dine');toast('Demo data restored');render()})},
+
   'erase-data':function(){if(MODE==='api'){if(!canAdmin())return;return confirmDlg({title:'Erase all sales data?',body:'Every bill on every device will be deleted and numbering restarts at B0001. Menu, tables, staff and profile are kept. Export a backup first. This cannot be undone.',ok:'Erase sales data',danger:true}).then(function(y){if(y)api('DELETE','/api/orders',{confirm:'ERASE'}).then(function(r){toast(r.removed+' bills erased','warn');poll(true)},apiFail)})}if(MODE==='shared'){if(!canAdmin())return;return confirmDlg({title:'Erase all shared sales data?',body:'Every bill on every device will be deleted and numbering restarts at B0001. Menu, tables and profile are kept. Export a backup first. This cannot be undone.',ok:'Erase sales data',danger:true}).then(function(y){if(y)eraseShared()})}confirmDlg({title:'Erase all sales data?',body:'Every bill, KOT and the activity log will be deleted, and numbering restarts at B0001. Your menu, tables and profile are kept. This cannot be undone.',ok:'Erase sales data',danger:true}).then(function(y){if(!y)return;var n=S.orders.length;S.orders=[];S.counters={order:0,kot:0};S.audit=[];audit('Sales data erased','',n+' bills removed');save();ui.pos=freshCart('dine');toast('Sales data erased','warn');render()})},
   'run-verify':function(){var r=verifyData(S),fails=r.filter(function(x){return !x.ok}).length;$('#verify-out').innerHTML='<ul class="vlist" style="margin-bottom:10px">'+r.map(function(x){return '<li><span class="'+(x.ok?'okk':'bad')+'">'+(x.ok?'✓':'✗')+'</span><span>'+esc(x.label)+(x.detail?'<br><small class="muted">'+esc(x.detail)+'</small>':'')+'</span></li>'}).join('')+'</ul>';audit('Integrity check run','',(r.length-fails)+'/'+r.length+' passed');save();toast(fails?fails+' check(s) failed':'All '+r.length+' checks passed',fails?'err':'')}
 };
@@ -2075,8 +2012,22 @@ applyTheme(getTheme());
 if(window.matchMedia){var systemTheme=window.matchMedia('(prefers-color-scheme: dark)');if(systemTheme.addEventListener)systemTheme.addEventListener('change',function(){if(S)applyShop();if(brandDraft)refreshBrand()})}
 
 /* ============ boot ============ */
+function upgradeLocalMenu(){
+  if(S.printedMenu)return;
+  var old=S.menu,previous=localStorage.getItem(KEY);
+  if(previous)localStorage.setItem(KEY+'_before_printed_menu',previous);
+  S.menu=baseData().menu.map(function(m){
+    var aliases={'Normal Alfaham':'Al Faham Chicken','Peri Peri Alfaham':'Peri Peri Al Faham','Orange Juice':'Fresh Orange Juice','Parotta':'Kerala Porotta','Kuboos':'Kuboos (2 pc)'};
+    var match=old.find(function(x){return x.name.trim().toLowerCase()===m.name.toLowerCase()||x.name===aliases[m.name]});
+    if(match){m.serveDirect=!!match.serveDirect;if(match.photo)m.photo=match.photo}
+    return m;
+  });
+  S.printedMenu=true;save();
+}
 function bootLocal(){
-  MODE='local';SYNC='local';S=load();if(!S){S=seedData();save()}
+  MODE='local';SYNC='local';S=load();
+  if(!S){S=baseData();S.printedMenu=true;save()}
+  else try{upgradeLocalMenu()}catch(e){toast('Could not back up the old menu. Free storage and reload.','err')}
   S.audit=S.audit||[];S.orders.forEach(function(o){if(!o.id)o.id='o'+o.no});
   try{localStorage.setItem(KEY+'_probe','1');localStorage.removeItem(KEY+'_probe')}catch(e){STORAGE_OK=false}
   route();if(!STORAGE_OK)toast('This browser is not saving data. Changes last until the tab closes.','warn');

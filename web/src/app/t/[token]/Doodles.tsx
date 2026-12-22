@@ -187,6 +187,8 @@ export function Squiggle({ className = '' }: { className?: string }) {
 }
 
 const BY_CAT: Record<string, (p: P) => React.JSX.Element> = {
+  'Biriyani - Rice': MandiPot, 'Mandi - Rice': MandiPot, Alfaham: Drumstick, 'Fresh Juice': Juice,
+  Chinese: Bowl, 'Veg Curry': Bowl, Breads: Bread, Tea: TeaGlass,
   'Mandi & Madfoon': MandiPot, 'Al Faham & Grills': Drumstick, 'Shawarma & Rolls': Shawarma, 'Arabic Starters': Bowl,
   'Breads & Rice': Bread, Desserts: Dessert, 'Juices & Shakes': Juice, Mojitos: Mojito, 'Tea & Drinks': TeaGlass,
 };

@@ -5,9 +5,7 @@ import bcrypt from 'bcryptjs';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { pgConfig } from '../src/lib/pgssl';
-import fs from 'node:fs';
-import path from 'node:path';
-import { MENU } from './demo';
+import MENU from './menu.json';
 
 const db = new PrismaClient({ adapter: new PrismaPg(pgConfig((process.env.SUPABASE_DIRECT_URL || process.env.SB2_POSTGRES_URL_NON_POOLING || process.env.SB_POSTGRES_URL_NON_POOLING || process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL)!, { max: 1 })) });
 
@@ -16,8 +14,7 @@ async function main() {
   await db.setting.upsert({ where: { id: 1 }, update: {}, create: { id: 1, name: 'CRAVE KITCHEN' } });
   await db.counter.upsert({ where: { id: 'main' }, update: {}, create: { id: 'main' } });
   if ((await db.menuItem.count()) === 0) {
-    const photo = (id: string) => (fs.existsSync(path.join(process.cwd(), 'public/dishes', id + '.jpg')) ? `/dishes/${id}.jpg` : '');
-    await db.menuItem.createMany({ data: MENU.map((d, i) => ({ id: d.id, name: d.name, price: d.price, cat: d.cat, veg: d.veg, serveDirect: d.name === "Mineral Water", avail: d.avail !== false, sort: i, photo: photo(d.id), sizes: d.sizes ?? undefined })) });
+    await db.menuItem.createMany({ data: MENU.map((dish, sort) => ({ ...dish, sort })) });
     console.log('Seeded', MENU.length, 'dishes');
   }
   if ((await db.diningTable.count()) === 0) {

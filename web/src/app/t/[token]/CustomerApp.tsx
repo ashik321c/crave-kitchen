@@ -35,7 +35,7 @@ type Line = { mid: string; size: string; qty: number; note: string };
 type Sent = { directOnly?: boolean; ref: string; status: string; ks: string; bill: number | null; merged: boolean; total: number; createdAt: number; items: string[] };
 export type Mode = { kind: 'table'; token: string } | { kind: 'take' };
 
-const CAT_ORDER = ['Mandi & Madfoon', 'Al Faham & Grills', 'Shawarma & Rolls', 'Arabic Starters', 'Breads & Rice', 'Desserts', 'Juices & Shakes', 'Mojitos', 'Tea & Drinks'];
+const CAT_ORDER = ["Biriyani - Rice", "Mandi - Rice", "Alfaham", "Fresh Juice", "Chinese", "Veg Curry", "Breads", "Tea"];
 const billNo = (n: number | null) => 'B' + String(n ?? 0).padStart(4, '0');
 
 function storeKey(mode: Mode) { return mode.kind === 'table' ? 'crev_qr_' + mode.token : 'crev_take'; }
@@ -128,7 +128,7 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
 
   const groups = useMemo(() => cats.filter((c) => c !== 'All').map((c) => ({ c, items: list.filter((m) => m.cat === c) })).filter((g) => g.items.length), [cats, list]);
   // House specials: the first dishes with photos from the signature categories.
-  const specials = useMemo(() => (info?.menu || []).filter((m) => m.avail && m.photo && (m.cat === 'Mandi & Madfoon' || m.cat === 'Al Faham & Grills')).slice(0, 6), [info]);
+  const specials = useMemo(() => (info?.menu || []).filter((m) => m.avail && m.photo && (m.cat === 'Mandi - Rice' || m.cat === 'Alfaham')).slice(0, 6), [info]);
   const priceOf = (l: Line) => { const m = byId.get(l.mid); if (!m) return 0; return m.sizes.length ? m.sizes.find((s) => s.n === l.size)?.p ?? 0 : m.price; };
   const cartKey = 'cart:v1:' + storeKey(mode);
   const [restored, setRestored] = useState('');
@@ -215,7 +215,7 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
         {info.appearance?.logo && <img src={info.appearance.logo} alt="" className="mx-auto mb-3 h-20 w-20 rounded-2xl bg-white object-contain p-1" />}
         <Lantern size={50} className="absolute left-1 top-3 text-gold opacity-80" />
         <TeaGlass size={44} className="absolute right-2 top-5 text-chalk opacity-70" />
-        <div className="px-12 font-hand text-[12px] uppercase tracking-[.22em] text-chalkdim">Mandi · Al Faham · Chai</div>
+        <div className="px-12 font-hand text-[12px] uppercase tracking-[.22em] text-chalkdim">Biriyani · Mandi · Alfaham</div>
         <h1 className="chalk-text mt-2 font-chalk text-[clamp(28px,9vw,50px)] font-bold leading-[1.05] wrap-anywhere tracking-wide">{info.restaurant}</h1>
         <Squiggle className="mx-auto mt-1 h-3 w-52 text-gold" />
         <p className="mt-2 font-hand text-[15px] text-chalkdim">{take ? 'Takeaway menu · pay when you pick up' : 'Pick your dishes and order from your table'}</p>
@@ -301,9 +301,9 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
                   <li key={m.id} className={`flex gap-3 rounded-2xl border bg-white/[.05] p-3 ${n ? 'border-gold' : 'border-chalk/15'} ${m.avail ? '' : 'opacity-55'}`}>
                     <button type="button" onClick={() => openDish(m)} disabled={!m.avail} className="min-w-0 flex-1 text-left">
                       <div className="flex items-start gap-2"><span className={`vm mt-1.5 ${m.veg ? '' : 'nv'}`} aria-label={m.veg ? 'Veg' : 'Non-veg'} /><span className="font-hand text-[19px] font-bold leading-tight text-chalk">{m.name}</span></div>
-                      <div className="chalk-text mt-1 font-chalk text-[28px] font-bold leading-none text-gold">{m.sizes.length > 1 && <span className="mr-1 font-hand text-sm font-normal text-chalkdim">from</span>}{money(m.price)}</div>
+                      {m.price > 0 && <div className="chalk-text mt-1 font-chalk text-[28px] font-bold leading-none text-gold">{m.sizes.length > 1 && <span className="mr-1 font-hand text-sm font-normal text-chalkdim">from</span>}{money(m.price)}</div>}
                       {m.sizes.length > 0 && <div className="mt-1 font-hand text-[13px] text-chalkdim">{m.sizes.map((s) => s.n + ' ' + money(s.p)).join(' · ')}</div>}
-                      {!m.avail && <div className="mt-1 font-hand text-sm font-bold uppercase text-[#FF9B8A]">Sold out</div>}
+                      {!m.avail && <div className="mt-1 font-hand text-sm font-bold uppercase text-[#FF9B8A]">{m.price > 0 ? 'Sold out' : 'Currently unavailable'}</div>}
                       {n > 0 && m.sizes.length > 0 && <div className="mt-1 font-hand text-sm font-bold text-gold">✓ {n} in your order</div>}
                     </button>
                     <div className="relative w-28 flex-none pb-4">

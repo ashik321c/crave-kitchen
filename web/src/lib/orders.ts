@@ -89,7 +89,7 @@ async function buildLines(tx: Tx, lines: LineIn[]) {
   return lines.map((l) => {
     const m = byId.get(l.mid);
     if (!m) throw new HttpError(400, 'A dish in this order no longer exists. Refresh the menu.', 'bad_item');
-    if (!m.avail) throw new HttpError(409, `${m.name} is sold out. Remove it to continue.`, 'sold_out');
+    if (!m.avail || m.price <= 0) throw new HttpError(409, `${m.name} is sold out. Remove it to continue.`, 'sold_out');
     const sz = sizesOf(m.sizes);
     let price = m.price, size = '';
     if (sz.length) {
@@ -221,8 +221,10 @@ export async function acceptPending(staff: StaffCtx | null, id: string) {
   return db.$transaction(async (tx) => {
     const p = await loadOrder(tx, id);
     if (!p || p.status !== 'pending') throw new HttpError(409, 'This customer order was already handled.', 'handled');
-    if (await tx.menuItem.count({ where: { id: { in: p.items.map(i => i.mid) }, avail: false } })) {
-      throw new HttpError(409, 'An item is now sold out. Check the order before accepting.', 'sold_out');
+    const ids = [...new Set(p.items.map(i => i.mid))];
+    const available = await tx.menuItem.count({ where: { id: { in: ids }, avail: true, price: { gt: 0 } } });
+    if (available !== ids.length) {
+      throw new HttpError(409, 'An item is no longer available. Check the order before accepting.', 'sold_out');
     }
     const directOnly = p.items.every(i => i.serveDirect);
     const open = p.tableId ? await openBillFor(tx, p.tableId) : null;
