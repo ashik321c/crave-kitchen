@@ -200,8 +200,6 @@ textarea.in{padding:10px;min-height:120px;font-family:var(--mono);font-size:12px
 .tile .th{width:100%;height:72px;object-fit:cover;border-radius:8px;background:var(--surface-2,#eef2ee)}
 .tile .sz{font-size:11px;color:var(--muted);font-weight:600}
 .szpick{display:grid;gap:8px}.szpick button{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;font-size:16px;cursor:pointer}.szpick button:hover{border-color:var(--accent)}
-.mm .thumb{width:36px;height:36px;border-radius:6px;object-fit:cover;flex:none;background:var(--surface-2,#eef2ee)}
-.mm .szs{font-size:11px;color:var(--muted)}
 .ph-prev{width:100%;max-height:260px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .tile .so{font-size:11px;font-weight:700;color:var(--bad);text-transform:uppercase;letter-spacing:.05em}
 .tile .q{position:absolute;top:-7px;right:-7px;background:var(--accent);color:var(--accent-ink);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 6px}
@@ -322,8 +320,38 @@ tr.best td{background:var(--accent-soft)}
 
 /* settings */
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.mm td{white-space:nowrap}
-.mm .in{min-height:34px;width:100px}
+.menu-tools,.item-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.menu-tools{margin:14px 0;gap:8px}
+.menu-tools .in{font-size:14px}
+.menu-list{max-height:580px;overflow:auto;overscroll-behavior:contain}
+.dish-row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 2px;border-top:1px solid var(--line)}
+.dish-row .row{gap:6px}
+.dish-img{width:46px;height:46px;border-radius:10px;background:var(--surface-2);object-fit:cover;display:grid;place-items:center;color:var(--muted);font-weight:700}
+.dish-info{overflow-wrap:anywhere;min-width:0;display:grid;gap:5px;font-size:14px}
+.dish-info small,.item-help{font-size:12px;color:var(--muted);line-height:1.5}
+.dish-info .stock-tag{font-size:11px;padding:2px 7px}
+.dish-actions{display:grid;gap:8px;justify-items:end}
+.dish-actions .btn{min-height:36px}
+.item-form fieldset{border:0;min-width:0;margin:0}
+.item-form .mf{position:sticky;bottom:0;background:var(--surface);align-items:center}
+.item-form [hidden]{display:none}
+.item-photo{display:flex;align-items:center;gap:12px}
+.item-photo .dish-img{width:70px;height:70px}
+.item-photo .in{padding:8px 6px;font-size:13px}
+.item-form .size-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.item-form .in{font-size:16px}
+.item-error{width:100%;font-size:13px;color:var(--danger,#b53b2d)}
+.item-error:empty{display:none}
+@media(max-width:560px){
+ .item-fields,.menu-tools{grid-template-columns:minmax(0,1fr)}
+ .menu-tools .in{font-size:16px}
+ .dish-row{gap:8px;grid-template-columns:36px minmax(0,1fr) auto}
+ .dish-row .dish-img{width:36px;height:36px}
+ .dish-actions .btn{padding:0 8px}
+ .item-form .mb,.item-form .mf{padding:12px}
+ .item-form .size-grid input{padding:0 4px}
+}
+
 .switch{position:relative;display:inline-block;width:40px;height:22px}
 .switch input{opacity:0;width:0;height:0}
 .switch span{position:absolute;inset:0;background:var(--line);border-radius:999px;cursor:pointer;transition:.15s}
@@ -742,7 +770,10 @@ function render(){
   if(!viewAllowed(ui.view)){ui.view=homeView()}
   renderNav();renderClock();
   var v=VIEWS[ui.view];$('#view-title').textContent=TITLES[ui.view];$('#view-sub').textContent='';$('#view-actions').innerHTML='';
+  var previousList=$('#item-list');
+  var menuTop=previousList&&previousList.scrollTop;
   $('#view').innerHTML=v.r();
+  if(menuTop&&ui.view==='setup')$('#item-list').scrollTop=menuTop;
   if(ui.view==='reports')loadReport();
   if(isWorker()){
     if(ui.view==='waiter')$('#view-title').textContent='Take orders';
@@ -952,9 +983,9 @@ function appendItems(o,newItems){
   if(MODE==='shared')return allocNumbers(true).then(function(n){return go(n.kot)},function(e){dbFail(e);return false});
   S.counters.kot++;return go(S.counters.kot);
 }
-function configBody(){return{settings:S.settings,menu:S.menu.map(function(m){return{id:m.id,name:m.name,price:m.price,cat:m.cat,serveDirect:!!m.serveDirect,veg:m.veg,sizes:sizesOf(m).length?sizesOf(m):null}}),tables:S.tables}}
+function configBody(list){return{settings:S.settings,menu:(list||S.menu).map(function(m){return{id:m.id,name:m.name,price:m.price,cat:m.cat,serveDirect:!!m.serveDirect,veg:m.veg,sizes:sizesOf(m).length?sizesOf(m):null}}),tables:S.tables}}
 function pushConfig(a,d){
-  if(MODE==='api'){var st=S.settings;return api('PUT','/api/config',{settings:{name:st.name,address:st.address||'',phone:st.phone||'',gstin:st.gstin||'',gstRate:Number(st.gstRate),currency:st.currency||'₹',requireApproval:st.requireApproval!==false},menu:S.menu.map(function(m){return{id:m.id,name:m.name,price:m.price,cat:m.cat,serveDirect:!!m.serveDirect,veg:!!m.veg,sizes:sizesOf(m).length?sizesOf(m):null}})}).then(function(){POLL.cv='';poll();return true},function(e){apiFail(e);poll(true);return false})}
+  if(MODE==='api'){var st=S.settings;return api('PUT','/api/config',{settings:{name:st.name,address:st.address||'',phone:st.phone||'',gstin:st.gstin||'',gstRate:Number(st.gstRate),currency:st.currency||'₹',requireApproval:st.requireApproval!==false},menu:[]}).then(function(){POLL.cv='';poll();return true},function(e){apiFail(e);poll(true);return false})}
   if(MODE==='shared'){var b=configBody();b.log=(CONFIG_LOG||[]).concat([{at:Date.now(),a:a,d:d||'',by:ME||''}]).slice(-60);CONFIG_LOG=b.log;
     return DBX.doc('shared/config').set(clone(b)).then(function(){return true},function(e){dbFail(e);return false})}
   audit(a,'',d);save();return Promise.resolve(true);
@@ -1043,6 +1074,7 @@ function loginHTML(){
 }
 function loadLoginStaff(){api('GET','/api/auth/staff').then(function(r){LOGIN.staff=r.staff||[];LOGIN.restaurant=r.restaurant||'';render()},function(e){toast(e.message,'err')})}
 function onLoggedOut(){
+  menuDraft=null;menuQuery=menuCategory='';
   reportRun++;reportDownload=null;reportStart=reportEnd='';reportMode='day';
   STAFF=null;ME=null;PERMS=[];CAN_ADMIN=false;CAN_WRITE=false;AUDIT_API=[];NAMEMAP={};PREV_PENDING={};PREV_KS={};
   ui.w=freshW();ui.pos=freshCart('dine');$('#print-area').innerHTML='';
@@ -1478,8 +1510,6 @@ function reportHTML(data,bounds,mode){
 /* ============ M7 Settings ============ */
 function vSetup(){
   var s=S.settings,missing=!s.address||!s.phone||!s.gstin;
-  var mm=CATS.concat(S.menu.map(function(m){return m.cat}).filter(function(c,i,a){return CATS.indexOf(c)<0&&a.indexOf(c)===i})).map(function(c){var list=S.menu.filter(function(m){return m.cat===c});if(!list.length)return '';
-    return '<tr><th colspan="4" style="position:static">'+esc(c)+' · '+list.length+'</th></tr>'+list.map(function(m){var z=sizesOf(m);return '<tr><td><span class="row" style="gap:8px;flex-wrap:nowrap">'+(MODE==='api'?(photoTag(m,'thumb')||'<span class="thumb" aria-hidden="true"></span>'):'')+'<span class="vm'+(m.veg?'':' nv')+'"></span><span>'+esc(m.name)+(z.length?'<br><span class="szs">'+z.map(function(x){return esc(x.n[0])+' '+fm(x.p)}).join(' · ')+'</span>':'')+'</span></span>'+(CAN_ADMIN?'<span class="row" style="gap:6px;margin-top:6px">'+(MODE==='api'?'<button class="btn sm" data-act="menu-photo" data-id="'+m.id+'">Photo</button>':'')+'<button class="btn sm" data-act="menu-sizes" data-id="'+m.id+'">Sizes'+(z.length?' ✓':'')+'</button><label class="chk"><input type="checkbox" data-ch="menu-direct" data-id="'+m.id+'" '+(m.serveDirect?'checked':'')+' aria-label="Serve '+esc(m.name)+' directly"> Serve directly</label></span>':'')+'</td><td class="num">'+(z.length?'<span class="muted" style="font-size:12px">from '+fm(Math.min.apply(null,z.map(function(x){return x.p})))+'</span>':'<input class="in num" type="number" min="1" step="1" id="price-'+m.id+'" data-ch="menu-price" data-id="'+m.id+'" value="'+m.price+'" aria-label="Price of '+esc(m.name)+'">')+'</td><td><label class="switch"><input type="checkbox" id="avail-'+m.id+'" data-ch="menu-avail" data-id="'+m.id+'" '+(m.avail?'checked':'')+' aria-label="'+esc(m.name)+' available"><span></span></label></td><td class="muted" style="font-size:12px">'+(m.avail?'On menu':'Sold out')+'</td></tr>'}).join('')}).join('');
   var log=activity().slice(0,80).map(function(e){return '<div><span class="muted">'+dlabel(dkey(e.at),{day:'numeric',month:'short'})+' '+tm(e.at)+'</span><b>'+esc(e.action)+'</b><span>'+esc(e.ref)+(e.ref&&e.detail?' · ':'')+esc(e.detail)+(e.byLabel?' · '+esc(e.byLabel):e.by?' · '+esc(byName(e.by)):'')+'</span></div>'}).join('')||'<div class="muted">No activity yet.</div>';
   return '<div class="dgrid">'+
     '<div class="card s12"><h3>Restaurant profile <small>Printed on every bill and KOT</small></h3>'+((MODE==='shared'||MODE==='api')&&!CAN_ADMIN?'<div class="note-box" style="margin-bottom:12px">Only the owner or an editor can change the profile, prices and dishes. Anyone taking orders can still mark dishes sold out.</div>':'')+(missing?'<div class="note-box" style="margin-bottom:12px">Add your address, phone and GSTIN. Until then they are left off printed bills.</div>':'')+
@@ -1487,9 +1517,7 @@ function vSetup(){
       fld('set-name','Restaurant name',s.name)+fld('set-phone','Phone',s.phone)+fld('set-gstin','GSTIN',s.gstin)+fld('set-gst','GST rate %',s.gstRate,'number')+fld('set-cur','Currency symbol',s.currency)+
       '<div class="field" style="grid-column:1/-1"><label for="set-addr">Address</label><input class="in" id="set-addr" value="'+esc(s.address)+'" maxlength="140"></div></div>'+
     '<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" type="submit">Save profile</button></div></form></div>'+
-    '<div class="card s7"><h3>Menu <small>'+S.menu.length+' dishes · '+S.menu.filter(function(m){return !m.avail}).length+' sold out</small></h3><p class="muted" style="margin:-4px 0 10px;font-size:12px">Select Serve directly to skip the kitchen and mark an item served when ordered. Changes apply to new items only. Past bills keep the price they were sold at.</p><div class="tw" style="max-height:520px"><table class="mm"><thead><tr><th>Dish</th><th class="num">Price</th><th colspan="2">Available</th></tr></thead><tbody>'+mm+'</tbody></table></div>'+
-      '<form data-sub="add-item" style="margin-top:14px"><div class="eyebrow" style="margin-bottom:8px">Add a dish</div><div class="form-grid">'+fld('new-name','Name','')+fld('new-price','Price','','number')+
-      '<div class="field"><label for="new-cat">Category</label><select class="in" id="new-cat">'+CATS.map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</select></div><div class="field"><label for="new-veg">Type</label><select class="in" id="new-veg"><option value="1">Veg</option><option value="0">Non-veg</option></select></div></div><div class="row" style="margin-top:10px;justify-content:flex-end"><label class="chk"><input type="checkbox" id="new-direct"> Serve directly</label><button class="btn" type="submit">Add dish</button></div></form></div>'+
+    menuPanel()+
     '<div class="s5" style="display:grid;gap:16px;align-content:start">'+
       '<div class="card"><h3>Appearance <small>This device</small></h3><div class="seg" role="group" aria-label="Theme">'+[['light','Light'],['dark','Dark'],['auto','Match device']].map(function(x){return '<button data-act="theme" data-t="'+x[0]+'" class="'+(getTheme()===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
       (MODE==='api'&&CAN_ADMIN?'<div class="card"><h3>Customer QR ordering</h3><label class="chk" style="margin-bottom:10px"><input type="checkbox" id="req-approval" data-ch="req-approval" '+(S.settings.requireApproval!==false?'checked':'')+'> Staff must accept customer orders before the kitchen sees them</label><a class="btn" href="/qr" target="_blank" rel="noopener">Print table QR codes</a></div><div class="card"><h3>Staff, roles & PINs</h3><div id="staff-box"><button class="btn" data-act="staff-load">Manage staff</button></div></div>':'')+
@@ -1516,42 +1544,130 @@ function saveProfile(){
   S.settings={requireApproval:S.settings.requireApproval,name:name,address:$('#set-addr').value.trim(),phone:$('#set-phone').value.trim(),gstin:$('#set-gstin').value.trim().toUpperCase(),gstRate:g,currency:$('#set-cur').value.trim()||'₹'};
   pushConfig('Profile updated',before===JSON.stringify(S.settings)?'No changes':'GST '+g+'%').then(function(ok){if(ok)toast('Profile saved')});render();
 }
-function addItem(){
+var menuQuery='',menuCategory='',menuDraft=null;
+var SIZE_FAM=[['Quarter','Half','Full'],['Small','Medium','Large']];
+function itemCategories(){return Array.from(new Set(CATS.concat(menuCats())))}
+function itemOptions(list,value){
+  return list.map(function(s){return '<option'+(s===value?' selected':'')+'>'+esc(s)+'</option>'}).join('');
+}
+function menuPanel(){
+  return '<section class="card s7"><div class="row"><div class="grow"><h3 style="margin:0">Menu</h3><span class="item-help">'+S.menu.length+' items · '+S.menu.filter(function(m){return !m.avail}).length+' sold out</span></div>'+
+    (CAN_ADMIN?'<button class="btn primary" data-act="item-new">+ Add item</button>':'')+'</div>'+
+    '<div class="menu-tools"><input type="search" class="in" data-in="item-query" aria-label="Search menu" placeholder="Search items" value="'+esc(menuQuery)+'">'+
+    '<select class="in" aria-label="Filter by category" data-ch="item-filter"><option value="">All categories</option>'+itemOptions(menuCats(),menuCategory)+'</select></div>'+
+    '<div class="menu-list" id="item-list">'+menuRows()+'</div></section>';
+}
+function menuRows(){
+  var q=menuQuery.toLowerCase().trim();
+  return S.menu.filter(function(m){return (!menuCategory||m.cat===menuCategory)&&m.name.toLowerCase().includes(q)}).map(function(m){
+    var sizes=sizesOf(m),detail=sizes.length?sizes.map(function(z){return esc(z.n)+' '+fm(z.p)}).join(' · '):fm(m.price);
+    var status=m.avail?'Available':'Sold out',name=esc(m.name);
+    return '<div class="dish-row" id="dish-'+esc(m.id)+'">'+(photoTag(m,'dish-img')||'<span class="dish-img" aria-hidden="true">'+esc(m.name.charAt(0))+'</span>')+
+      '<div class="dish-info"><div><span class="vm'+(m.veg?'':' nv')+'" aria-label="'+(m.veg?'Veg':'Non-veg')+'"></span> <b>'+name+'</b></div><small>'+esc(m.cat)+'</small><b>'+detail+'</b>'+
+      '<div class="row"><span class="stock-tag '+(m.avail?'':'out')+'">'+status+'</span><small>'+(m.serveDirect?'Serve directly':'Kitchen')+'</small></div></div>'+
+      '<div class="dish-actions">'+(CAN_ADMIN?'<button class="btn sm" data-act="item-edit" data-id="'+esc(m.id)+'" aria-label="Edit '+name+'">Edit</button>':'')+
+      (perm('menu.avail')?'<label class="switch"><input type="checkbox" data-ch="menu-avail" data-id="'+esc(m.id)+'" '+(m.avail?'checked':'')+' aria-label="'+name+' available"><span></span></label>':'')+'</div></div>';
+  }).join('')||'<p class="muted">No items match these filters.</p>';
+}
+function filterMenu(){var list=$('#item-list');list.innerHTML=menuRows();list.scrollTop=0}
+function itemSelect(id,label,values,value){
+  return '<div class="field"><label for="'+id+'">'+label+'</label><select class="in" id="'+id+'">'+itemOptions(values,value)+'</select></div>';
+}
+function itemPrice(id,label,value){
+  return '<div class="field"><label for="'+id+'">'+label+'</label><input class="in" id="'+id+'" type="number" min="1" max="100000" step="1" inputmode="numeric" value="'+esc(value)+'"></div>';
+}
+function itemEditor(id){
   if(!canAdmin())return;
-  var n=$('#new-name').value.trim(),p=Number($('#new-price').value);
-  if(!n)return toast('Enter a dish name.','warn');if(!(Number.isInteger(p)&&p>0&&p<=100000))return toast('Price must be a whole number of rupees.','warn');
-  if(S.menu.some(function(m){return m.name.toLowerCase()===n.toLowerCase()}))return toast('A dish with this name already exists.','warn');
-  var id='m'+(S.menu.reduce(function(mx,m){return Math.max(mx,+m.id.slice(1)||0)},0)+1);
-  S.menu.push({id:id,name:n,price:p,cat:$('#new-cat').value,veg:$('#new-veg').value==='1',serveDirect:$('#new-direct').checked,avail:true});pushConfig('Dish added',n+' · '+fm(p)).then(function(ok){if(ok)toast(n+' added to the menu')});render();
+  var m=id?menuById(id):{name:'',price:'',cat:menuCategory||CATS[0],veg:true,avail:true};
+  if(!m)return;
+  var z=sizesOf(m),kind=z.length?1+SIZE_FAM.findIndex(function(f){return f.includes(z[0].n)}):0;
+  var modes=['One price','Quarter / Half / Full','Small / Medium / Large'];
+  menuDraft={id:id,version:m.version,original:safePhoto(m.photo),saving:false,reading:false};
+  openModal('<form class="item-form" data-sub="item-editor"><div class="mh"><div><div class="eyebrow">Menu</div><h2>'+(id?'Edit item':'Add item')+'</h2></div><button type="button" class="x" data-act="modal-close" aria-label="Close">×</button></div>'+
+    '<fieldset class="mb" id="item-fields"><div class="field"><label for="item-name">Item name</label><input class="in" required maxlength="60" id="item-name" value="'+esc(m.name)+'"></div>'+
+    '<div class="item-fields">'+itemSelect('item-cat','Category',itemCategories(),m.cat)+itemSelect('item-type','Type',['Veg','Non-veg'],m.veg?'Veg':'Non-veg')+'</div>'+
+    itemSelect('item-mode','Pricing',modes,modes[kind])+
+    '<div id="item-single">'+itemPrice('item-price','Price ('+esc(cur())+')',m.price)+'</div>'+
+    SIZE_FAM.map(function(f,i){return '<div id="item-group-'+i+'"><div class="size-grid">'+f.map(function(n){
+      var size=z.find(function(v){return v.n===n});return itemPrice('price-'+n,n,size?size.p:'');
+    }).join('')+'</div><small class="item-help">Enter prices in '+esc(cur())+'. Leave unused sizes blank.</small></div>'}).join('')+
+    '<div class="item-fields">'+itemSelect('item-prep','Preparation',['Send to kitchen','Serve directly'],m.serveDirect?'Serve directly':'Send to kitchen')+
+    itemSelect('item-stock','Availability',['Available','Sold out'],m.avail?'Available':'Sold out')+'</div>'+
+    '<small class="item-help">Direct items are marked served when ordered. Changes apply to new orders only.</small>'+
+    (MODE==='api'?'<div class="item-photo"><div id="item-preview"></div><div class="field grow"><label for="item-file">Photo (optional)</label><input class="in" type="file" id="item-file" data-ch="item-file" accept="image/*"><button type="button" class="btn sm" id="item-remove" data-act="item-remove">Remove photo</button></div></div>':'')+
+    '</fieldset><div class="mf"><div class="item-error" role="alert" id="item-error"></div><button class="btn" type="button" data-act="modal-close">Cancel</button><button id="item-save" class="btn primary" type="submit">'+(id?'Save changes':'Add item')+'</button></div></form>');
+  $('#item-mode').dataset.ch='item-mode';itemPricing();itemPreview();$('#item-name').focus();
+}
+function itemPricing(){
+  var mode=$('#item-mode').selectedIndex;
+  ['item-single','item-group-0','item-group-1'].forEach(function(id,i){
+    var box=$('#'+id);box.hidden=mode!==i;
+    box.querySelectorAll('input').forEach(function(el){el.disabled=box.hidden;el.required=!box.hidden&&i===0});
+  });
+}
+function itemPreview(){
+  if(MODE!=='api')return;
+  var url=menuDraft.photo===undefined?menuDraft.original:menuDraft.photo;
+  $('#item-preview').innerHTML=url?'<img class="dish-img" alt="Item preview" src="'+esc(url)+'">':'<span class="dish-img">+</span>';
+  $('#item-remove').hidden=!url;
+}
+async function readItemPhoto(el){
+  var d=menuDraft,file=el.files[0];if(!d||!file)return;
+  $('#item-error').textContent='';d.reading=true;el.disabled=true;$('#item-save').disabled=true;$('#item-remove').disabled=true;
+  try{d.photo=await shrinkPhoto(file)}
+  catch(e){if(d===menuDraft){$('#item-error').textContent=e.message;el.value=''}}
+  finally{if(d===menuDraft){d.reading=false;el.disabled=false;$('#item-save').disabled=false;$('#item-remove').disabled=false;itemPreview()}}
+}
+async function saveMenuItem(){
+  var d=menuDraft;if(!d||d.saving||d.reading||!canAdmin())return;
+  var error=$('#item-error'),btn=$('#item-save'),fields=$('#item-fields'),label=btn.textContent;
+  var name=$('#item-name').value.trim(),mode=$('#item-mode').selectedIndex,sizes=[];
+  if(!name||name.length>60){error.textContent='Enter a name of up to 60 characters.';return}
+  if(S.menu.some(function(m){return m.id!==d.id&&m.name.trim().toLowerCase()===name.toLowerCase()})){error.textContent='Another item already has this name.';return}
+  if(mode)SIZE_FAM[mode-1].forEach(function(n){
+    var price=$('#price-'+n).value;if(price)sizes.push({n:n,p:Number(price)});
+  });
+  if(mode&&!sizes.length){error.textContent='Enter at least one size price.';return}
+  var item={id:d.id,version:d.version,name:name,cat:$('#item-cat').value,veg:$('#item-type').selectedIndex===0,
+    price:mode?Math.min.apply(null,sizes.map(function(z){return z.p})):Number($('#item-price').value),sizes:sizes,
+    serveDirect:$('#item-prep').selectedIndex===1,avail:$('#item-stock').selectedIndex===0,photo:d.photo};
+  d.saving=true;btn.disabled=true;fields.disabled=true;btn.textContent='Saving…';error.textContent='';
+  try{
+    if(MODE==='api'){
+      item=(await api('PUT','/api/menu',item)).item;
+      if(!item||!item.id)throw new Error('Save could not be confirmed.');
+      POLL.cv='';
+    }else{
+      if(!d.id)item.id='m'+(S.menu.reduce(function(n,m){return Math.max(n,Number(m.id.slice(1))||0)},0)+1);
+      if(!d.id&&S.menu.length>=500)throw new Error('Menu limit reached.');
+    }
+    if(d!==menuDraft)return;
+    var next=S.menu.slice(),i=next.findIndex(function(m){return m.id===item.id});
+    if(i<0)next.push(item);else next[i]=item;
+    if(MODE==='local'){
+      localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{menu:next})));
+      audit(d.id?'Item edited':'Item added',name);
+    }else if(MODE==='shared'){
+      var config=configBody(next);config.log=CONFIG_LOG||[];
+      await DBX.doc('shared/config').set(clone(config));
+      if(!await pushStock(item))throw new Error('Menu saved. Retry to update availability.');
+    }
+    S.menu=next;if(MODE==='local')save();
+    menuQuery='';menuCategory='';d.saving=false;dirty=false;closeModal();render();
+    var row=$('#dish-'+item.id);if(row)row.scrollIntoView({block:'nearest'});
+    toast(name+(d.id?' updated':' added to the menu'));
+  }catch(e){
+    if(d!==menuDraft)return;
+    error.textContent=e.message||'Could not save. Please try again.';
+    fields.disabled=false;btn.disabled=false;btn.textContent=label;d.saving=false;
+  }
 }
 
-var SIZE_FAM=[['Quarter','Half','Full'],['Small','Medium','Large']];
-function sizesModal(id){
-  var m=menuById(id);if(!m||!canAdmin())return;var z=sizesOf(m),pv=function(n){for(var i=0;i<z.length;i++)if(z[i].n===n)return z[i].p;return ''};
-  var grp=function(f,title){return '<div class="eyebrow" style="margin-top:6px">'+title+'</div><div class="form-grid">'+f.map(function(n){return '<div class="field"><label for="sz-'+n+'">'+n+' price</label><input class="in" type="number" min="1" step="1" inputmode="numeric" id="sz-'+n+'" value="'+pv(n)+'"></div>'}).join('')+'</div>'};
-  openModal('<div class="mh"><div><div class="eyebrow">Sizes & prices</div><h2>'+esc(m.name)+'</h2></div><button class="x" data-act="modal-close" aria-label="Close">×</button></div><div class="mb"><p class="muted" style="margin:0;font-size:13px">Fill <b>one</b> group: Quarter / Half / Full for mandi and grills, or Small / Medium / Large for drinks. Leave a size empty to hide it. Leave everything empty for one price ('+fm(m.price)+').</p>'+
-    grp(SIZE_FAM[0],'Mandi & grills')+grp(SIZE_FAM[1],'Drinks & desserts')+
-    '</div><div class="mf"><span class="grow"></span><button class="btn primary" data-act="sizes-save" data-id="'+esc(m.id)+'">Save sizes</button></div>');
-}
-function saveSizes(id){
-  var m=menuById(id);if(!m||!canAdmin())return;var out=[],fams={};
-  for(var f=0;f<2;f++)for(var i=0;i<3;i++){var N=SIZE_FAM[f][i],v=$('#sz-'+N).value.trim();if(!v)continue;var p=Number(v);if(!(Number.isInteger(p)&&p>0&&p<=100000))return toast(N+' price must be a whole number of rupees.','warn');out.push({n:N,p:p});fams[f]=1}
-  if(Object.keys(fams).length>1)return toast('Use either Quarter / Half / Full or Small / Medium / Large, not both.','warn');
-  var before=sizesOf(m).map(function(x){return x.n+' '+x.p}).join(' / ')||'one price';
-  m.sizes=out.length?out:null;if(out.length)m.price=Math.min.apply(null,out.map(function(x){return x.p}));
-  closeModal();pushConfig('Sizes changed',m.name+': '+before+' → '+(out.length?out.map(function(x){return x.n+' '+x.p}).join(' / '):'one price')).then(function(ok){if(ok)toast(m.name+(out.length?' now has '+out.length+' size'+(out.length>1?'s':''):' uses one price again'))});render();
-}
-function photoModal(id){
-  var m=menuById(id);if(!m||!canAdmin()||MODE!=='api')return;var u=safePhoto(m.photo);
-  openModal('<div class="mh"><div><div class="eyebrow">Dish photo</div><h2>'+esc(m.name)+'</h2></div><button class="x" data-act="modal-close" aria-label="Close">×</button></div><div class="mb">'+(u?'<img class="ph-prev" id="ph-prev" src="'+esc(u)+'" alt="">':'<div class="note-box" id="ph-prev-empty">No photo yet. Customers see a placeholder.</div>')+
-    '<div class="field"><label for="ph-file">Choose a photo (camera or gallery)</label><input class="in" type="file" id="ph-file" accept="image/*" data-ch="photo-file" data-id="'+esc(m.id)+'"></div><p class="muted" style="margin:0;font-size:12px">Tip: a bright, close-up photo, taken from the side, looks best. The photo is made smaller automatically before upload.</p><div id="ph-status" class="muted" style="font-size:13px"></div></div>'+
-    '<div class="mf">'+(u?'<button class="btn danger" data-act="photo-remove" data-id="'+esc(m.id)+'">Remove photo</button>':'')+'<span class="grow"></span><button class="btn" data-act="modal-close">Done</button></div>');
-}
 function shrinkPhoto(file){return new Promise(function(res,rej){
   if(!file||!/^image\//.test(file.type))return rej(new Error('Please choose a photo file.'));
   var url=URL.createObjectURL(file),img=new Image();
   img.onload=function(){var max=900,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
-    var q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>500000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}if(d.length>540000)return rej(new Error('That photo is too large. Please try another one.'));res(d)};
+    var q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>500000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}if(d.length>530000)return rej(new Error('That photo is too large. Please try another one.'));res(d)};
   img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('This photo could not be read. Try a JPG or PNG photo.'))};img.src=url})}
 
 /* ============ printing ============ */
@@ -1600,7 +1716,7 @@ function importText(txt){
 /* ============ modal / confirm / toast ============ */
 var lastFocus=null;
 function openModal(html,wide){lastFocus=document.activeElement;$('#modal-root').innerHTML='<div class="backdrop" data-act="backdrop"><div class="modal'+(wide?' wide':'')+'" role="dialog" aria-modal="true">'+html+'</div></div>';ui.modal=true;var f=$('#modal-root .modal button, #modal-root .modal input');if(f)try{f.focus({preventScroll:true})}catch(e){}}
-function closeModal(){if(!ui.modal)return;$('#modal-root').innerHTML='';ui.modal=null;if(dirty)setTimeout(liveRender,0);if(lastFocus&&lastFocus.focus&&document.body.contains(lastFocus))try{lastFocus.focus({preventScroll:true})}catch(e){}}
+function closeModal(){if(!ui.modal||(menuDraft&&menuDraft.saving))return;menuDraft=null;$('#modal-root').innerHTML='';ui.modal=null;if(dirty)setTimeout(liveRender,0);if(lastFocus&&lastFocus.focus&&document.body.contains(lastFocus))try{lastFocus.focus({preventScroll:true})}catch(e){}}
 var confirmResolve=null;
 function confirmDlg(o){return new Promise(function(res){confirmResolve=res;openModal('<div class="mh"><h2>'+esc(o.title)+'</h2></div><div class="mb"><p style="margin:0">'+o.body+'</p></div><div class="mf"><button class="btn" data-act="confirm-no">'+esc(o.cancel||'Go back')+'</button><button class="btn '+(o.danger?'danger solid':'primary')+'" data-act="confirm-yes">'+esc(o.ok||'Confirm')+'</button></div>')})}
 function toast(msg,kind){var t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(function(){t.remove()},kind==='err'?4200:2800)}
@@ -1608,17 +1724,16 @@ function toast(msg,kind){var t=document.createElement('div');t.className='toast 
 /* ============ actions ============ */
 var A={
   'stock-open':stockPanel,'stock-toggle':stockToggle,
-  'backdrop':function(el,e){if(e.target===el){if(confirmResolve){var r=confirmResolve;confirmResolve=null;closeModal();r(false)}else closeModal()}},
+  'backdrop':function(el,e){if(e.target===el&&!menuDraft){if(confirmResolve){var r=confirmResolve;confirmResolve=null;closeModal();r(false)}else closeModal()}},
   'modal-close':function(){closeModal()},
   'confirm-yes':function(){var r=confirmResolve;confirmResolve=null;closeModal();if(r)r(true)},
   'confirm-no':function(){var r=confirmResolve;confirmResolve=null;closeModal();if(r)r(false)},
   'pos-cat':function(el){ui.pos.cat=el.dataset.cat;document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.cat===ui.pos.cat)});$('#menu-grid').innerHTML=gridHTML()},
   'add':function(el){var mid=el.dataset.mid,m=menuById(mid);if(!m||!m.avail)return;if(sizesOf(m).length)return sizePick(mid,'pos');addLineTo(ui.pos.items,mid,'');refreshPos()},
   'size-pick':function(el){var m=menuById(el.dataset.mid);if(!m||!m.avail||priceFor(m,el.dataset.size)==null)return;closeModal();if(el.dataset.t==='w'){addLineTo(ui.w.items,m.id,el.dataset.size);wRefreshMenu()}else{addLineTo(ui.pos.items,m.id,el.dataset.size);refreshPos()}toast(m.name+' ('+el.dataset.size+') added')},
-  'menu-photo':function(el){photoModal(el.dataset.id)},
-  'photo-remove':function(el){var m=menuById(el.dataset.id);if(!m||!canAdmin())return;api('DELETE','/api/menu/'+encodeURIComponent(m.id)+'/photo').then(function(){m.photo='';closeModal();toast('Photo removed from '+m.name);POLL.cv='';poll();render()},apiFail)},
-  'menu-sizes':function(el){sizesModal(el.dataset.id)},
-  'sizes-save':function(el){saveSizes(el.dataset.id)},
+  'item-new':function(){itemEditor()},
+  'item-edit':function(el){itemEditor(el.dataset.id)},
+  'item-remove':function(){menuDraft.photo=null;$('#item-file').value='';itemPreview()},
   'qty':function(el){var l=ui.pos.items[+el.dataset.i];if(!l)return;l.qty+=+el.dataset.d;if(l.qty<=0)ui.pos.items.splice(+el.dataset.i,1);else if(l.qty>99)l.qty=99;refreshPos()},
   'rm':function(el){ui.pos.items.splice(+el.dataset.i,1);refreshPos()},
   'clear-cart':function(){ui.pos.items=[];ui.pos.discVal='';refreshPos()},
@@ -1715,28 +1830,21 @@ var A={
   'run-verify':function(){var r=verifyData(S),fails=r.filter(function(x){return !x.ok}).length;$('#verify-out').innerHTML='<ul class="vlist" style="margin-bottom:10px">'+r.map(function(x){return '<li><span class="'+(x.ok?'okk':'bad')+'">'+(x.ok?'✓':'✗')+'</span><span>'+esc(x.label)+(x.detail?'<br><small class="muted">'+esc(x.detail)+'</small>':'')+'</span></li>'}).join('')+'</ul>';audit('Integrity check run','',(r.length-fails)+'/'+r.length+' passed');save();toast(fails?fails+' check(s) failed':'All '+r.length+' checks passed',fails?'err':'')}
 };
 var CH={
-  'menu-direct':function(el){
-    var m=menuById(el.dataset.id);
-    if(!m||!canAdmin()){el.checked=!el.checked;return}
-    var old=m.serveDirect;
-    m.serveDirect=el.checked;el.disabled=true;
-    pushConfig('Preparation changed',m.name).then(function(ok){
-      if(!ok){m.serveDirect=old;el.checked=!!old}
-      else toast(m.name+(m.serveDirect?' will be served directly':' will go to the kitchen'));
-      el.disabled=false;
-    });
-  },
+  'item-mode':itemPricing,
+  'item-file':readItemPhoto,
+  'item-filter':function(el){menuCategory=el.value;filterMenu()},
   'cart-table':function(el){ui.pos.tableId=el.value},
   'kot-print':function(el){ui.pos.kot=el.checked},
   'req-approval':function(el){if(!canAdmin()){el.checked=!el.checked;return}S.settings.requireApproval=el.checked;pushConfig('QR approval '+(el.checked?'on':'off')).then(function(ok){if(ok)toast(el.checked?'Customer orders now need staff approval':'Customer orders are now accepted automatically')})},
   'col-date':function(el){var v=el.value;if(!v)return;if(v>todayKey()){toast('You cannot open a future date.','warn');v=todayKey()}ui.colDate=v;render()},
-  'photo-file':function(el){var m=menuById(el.dataset.id),f=el.files&&el.files[0],st=$('#ph-status');if(!m||!f||!canAdmin())return;if(st)st.textContent='Preparing photo…';
-    shrinkPhoto(f).then(function(d){if(st)st.textContent='Uploading…';return api('POST','/api/menu/'+encodeURIComponent(m.id)+'/photo',{data:d})}).then(function(r){m.photo=r.photo;toast('Photo saved for '+m.name);POLL.cv='';poll();photoModal(m.id);var g=$('#menu-grid');if(g)g.innerHTML=gridHTML()},function(e){if(st)st.textContent='';apiFail(e)})},
-  'menu-price':function(el){var m=menuById(el.dataset.id),p=Number(el.value);if(!m)return;if(!(Number.isInteger(p)&&p>0&&p<=100000)){el.value=m.price;return toast('Price must be a whole number of rupees.','warn')}if(p===m.price)return;if(!canAdmin()){el.value=m.price;return}var old=m.price;m.price=p;pushConfig('Price changed',m.name+': '+fm(old)+' → '+fm(p));toast(m.name+': '+fm(old)+' → '+fm(p))},
-  'menu-avail':function(el){var m=menuById(el.dataset.id);if(!m)return;if(!canAct()){el.checked=m.avail;return}m.avail=el.checked;pushStock(m);toast(m.name+(m.avail?' is back on the menu':' marked sold out'));var td=el.closest('tr').lastElementChild;if(td)td.textContent=m.avail?'On menu':'Sold out'},
+  'menu-avail':function(el){
+    if(!perm('menu.avail')||!canAct()){el.checked=!el.checked;return}
+    el.dataset.next=String(el.checked);stockToggle(el);
+  },
   'import-file':function(el){var f=el.files&&el.files[0];if(!f)return;if(f.size>15*1024*1024)return toast('That file is too large for a backup.','err');var rd=new FileReader();rd.onload=function(){importText(String(rd.result))};rd.onerror=function(){toast('Could not read that file.','err')};rd.readAsText(f)}
 };
 var IN={
+  'item-query':function(el){menuQuery=el.value;filterMenu()},
   'stock-search':stockRows,
   'w-search':function(el){ui.w.q=el.value;var g=$('#w-grid');if(g)g.innerHTML=wGrid()},
   'w-f':function(el){ui.w[el.dataset.f]=el.value},
@@ -1754,7 +1862,7 @@ document.addEventListener('keydown',function(e){
 });
 document.addEventListener('change',function(e){var el=e.target.closest('[data-ch]');if(el&&CH[el.dataset.ch])CH[el.dataset.ch](el,e)});
 document.addEventListener('input',function(e){var el=e.target.closest('[data-in]');if(el&&IN[el.dataset.in])IN[el.dataset.in](el,e)});
-document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(f.dataset.sub==='report'){loadReport();return}if(f.dataset.sub==='profile')saveProfile();else if(f.dataset.sub==='add-item')addItem();else if(f.dataset.sub==='staff-add'){var n=$('#st-name').value.trim(),r=$('#st-role').value,pn=$('#st-pin').value.trim();if(!n)return toast('Enter a name.','warn');if(!/^\d{4}$/.test(pn))return toast('PIN must be 4 digits.','warn');if(r==='manager'&&!window.confirm('Give '+n+' full Owner / Admin access?'))return;
+document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(f.dataset.sub==='report'){loadReport();return}if(f.dataset.sub==='profile')saveProfile();else if(f.dataset.sub==='item-editor')saveMenuItem();else if(f.dataset.sub==='staff-add'){var n=$('#st-name').value.trim(),r=$('#st-role').value,pn=$('#st-pin').value.trim();if(!n)return toast('Enter a name.','warn');if(!/^\d{4}$/.test(pn))return toast('PIN must be 4 digits.','warn');if(r==='manager'&&!window.confirm('Give '+n+' full Owner / Admin access?'))return;
   var submit=f.querySelector('button[type=submit]');if(submit.disabled)return;submit.disabled=true;
   api('POST','/api/staff',{name:n,role:r,pin:pn}).then(function(){toast(n+' added as '+roleName(r));A['staff-load']()},function(e){submit.disabled=false;apiFail(e)})}});
 window.addEventListener('hashchange',route);

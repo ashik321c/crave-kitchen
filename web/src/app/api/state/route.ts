@@ -29,7 +29,7 @@ export const GET = handle(async (req) => {
     ]);
     config = {
       settings: { name: s?.name || 'CRAVE KITCHEN', address: s?.address || '', phone: s?.phone || '', gstin: s?.gstin || '', gstRate: (s?.gstBp ?? 500) / 100, currency: s?.currency || '₹', requireApproval: s?.requireApproval ?? true },
-      menu: menu.map(menuOut),
+      menu: menu.map(m => ({ ...menuOut(m), version: m.updatedAt.getTime() })),
       tables,
     };
   }

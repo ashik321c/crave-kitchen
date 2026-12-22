@@ -245,6 +245,22 @@ ok(changed.j.order?.ks==='new' && (await owner('GET','/api/state?since=0')).j.or
 cfg.menu.find(m=>m.id==='m146').serveDirect=true;
 await owner('PUT','/api/config',cfg);
 
+// The editor saves a single dish, including stock and photo, in one transaction.
+const dish={name:'Cold Brew',price:90,cat:'Tea & Drinks',veg:true,avail:false,serveDirect:true,photo:jpg,sizes:[{n:'Small',p:80},{n:'Large',p:110}]};
+ok((await kitchen('PUT','/api/menu',dish)).s===403 && (await worker('PUT','/api/menu',dish)).s===403,'only managers can edit the menu');
+ok((await owner('PUT','/api/menu',{...dish,name:'x'.repeat(61)})).s===400,'menu name length enforced');
+const newDish=(await owner('PUT','/api/menu',dish)).j.item;
+ok(newDish?.price===80 && newDish.serveDirect && !newDish.avail && newDish.photo.startsWith('/api/photo/'),'new sized dish with stock, photo and preparation');
+ok((await owner('PUT','/api/menu',{...dish,name:' cold brew '})).s===409,'duplicate menu item refused');
+const edit={...dish,id:newDish.id,version:newDish.version,name:'Iced Coffee',sizes:[],avail:true,serveDirect:false};
+ok((await owner('PUT','/api/menu',{...edit,photo:'bad'})).s===400,'invalid photo rejects the full edit');
+const updated=(await owner('PUT','/api/menu',{...edit,photo:undefined})).j.item;
+ok(updated?.name===edit.name && updated.price===90 && updated.avail && !updated.serveDirect && !updated.sizes.length && updated.photo===newDish.photo,'edit preserves existing photo');
+await kitchen('POST','/api/menu/'+updated.id+'/avail',{avail:false});
+ok((await owner('PUT','/api/menu',{...edit,version:updated.version})).s===409,'stale menu editor cannot override kitchen stock');
+const fresh=(await owner('GET','/api/state?since=0')).j.config.menu.find(m=>m.id===updated.id);
+ok(!fresh.avail && (await owner('PUT','/api/menu',{...edit,version:fresh.version,photo:null})).j.item?.photo==='','fresh edit removes photo');
+
 // security headers + login lockout
 const h = await fetch(BASE + '/staff');
 ok(h.headers.get('x-frame-options') === 'DENY' && (h.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'"), 'security headers present');
