@@ -2,7 +2,7 @@ import { db } from '@/lib/db';
 import { handle, json } from '@/lib/http';
 import { requireStaff } from '@/lib/auth';
 import { can, permissionsFor } from '@/lib/policy';
-import { toClient, withItems } from '@/lib/orders';
+import { forWorker, toClient, withItems } from '@/lib/orders';
 import { menuOut } from '@/lib/menu';
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +33,12 @@ export const GET = handle(async (req) => {
       tables,
     };
   }
-  const where = since > 0
+  // Replace the worker board each poll so closed tickets disappear without sending sales history.
+  const boardOnly = me.role === 'worker';
+  const where = boardOnly ? { OR: [
+    { status: 'running' },
+    { status: 'paid', ks: { not: 'served' } },
+  ] } : since > 0
     ? { updatedAt: { gt: new Date(since) }, status: { in: LIVE } }
     : { status: { in: LIVE }, OR: [{ createdAt: { gte: new Date(now - 62 * 86400_000) } }, { status: 'running' }] };
   const [orders, pending, staff] = await Promise.all([
@@ -46,7 +51,8 @@ export const GET = handle(async (req) => {
     : undefined;
   return json({
     shopLocal: process.env.SHOP_LOCAL === '1', now, cv, epoch: s?.epoch ?? 0, me, permissions: permissionsFor(me.role), config,
-    orders: orders.map(toClient), pending: pending.map(toClient),
+    replaceOrders: boardOnly,
+    orders: orders.map(o => boardOnly ? forWorker(o) : toClient(o)), pending: pending.map(toClient),
     counters: { order: counter?.order ?? 0, kot: counter?.kot ?? 0 },
     staff,
     audit: auditRows?.map((a) => ({ at: a.at.getTime(), action: a.action, ref: a.ref, actor: a.actor, detail: a.after ? JSON.stringify(a.after).slice(0, 140) : '' })),

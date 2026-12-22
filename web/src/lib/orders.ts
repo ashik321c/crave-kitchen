@@ -54,6 +54,16 @@ export function toClient(o: OrderFull) {
   };
 }
 
+/** A prepaid ticket remains on the kitchen board until served. */
+export function forWorker(o: OrderFull) {
+  const ticket = toClient(o);
+  if (o.status !== 'paid') return ticket;
+  const { id, no, kotNo, type, tableId, customer, status, ks, createdAt, by, byName } = ticket;
+  return { id, no, kotNo, type, tableId, customer, status, ks, createdAt, by, byName,
+    items: ticket.items.map(({ mid, name, size, qty, note, done, kot, veg }) =>
+      ({ mid, name, size, qty, note, done, kot, veg })) };
+}
+
 export async function audit(tx: Tx, actor: Actor, action: string, entity: string, ref: string, before?: unknown, after?: unknown) {
   await tx.auditLog.create({
     data: {
@@ -271,6 +281,10 @@ export async function applyOp(staff: StaffCtx, id: string, input: OpIn, can: (a:
   return db.$transaction(async (tx) => {
     const o = await loadOrder(tx, id);
     if (!o) throw new HttpError(404, 'Order not found.', 'not_found');
+    if (staff.role === 'worker' && (input.op === 'ks' || input.op === 'done') &&
+        o.status !== 'running' && !(o.status === 'paid' && o.ks !== 'served')) {
+      throw new HttpError(409, 'This ticket is no longer active.', 'closed');
+    }
     if (input.op === 'ks') {
       if (o.status === 'cancelled') throw new HttpError(409, 'This order was cancelled.', 'cancelled');
       if (NEXT[o.ks] !== input.ks) throw new HttpError(409, `This ticket is already ${o.ks}. Refreshing.`, 'stale');
@@ -286,7 +300,7 @@ export async function applyOp(staff: StaffCtx, id: string, input: OpIn, can: (a:
       await tx.orderItem.update({ where: { id: it.id }, data: { done: input.done } });
       await tx.order.update({ where: { id }, data: { updatedAt: new Date() } });
     } else if (input.op === 'settle') {
-      if (!can('order.settle')) throw new HttpError(403, 'Only a cashier or manager can settle bills.', 'forbidden');
+      if (!can('order.settle')) throw new HttpError(403, 'Only a cashier or owner can settle bills.', 'forbidden');
       if (o.total !== input.expectedTotal || o.kotNo !== input.expectedKot) {
         throw new HttpError(409, 'Bill changed. Reopen and review the amount before payment.', 'stale');
       }
@@ -294,7 +308,7 @@ export async function applyOp(staff: StaffCtx, id: string, input: OpIn, can: (a:
       if (!r.count) throw new HttpError(409, 'This bill is already closed.', 'closed');
       await audit(tx, actor, 'Bill settled', 'order', billNo(o.no), { status: 'running' }, { status: 'paid', method: input.method, total: o.total });
     } else if (input.op === 'cancel') {
-      if (!can('order.cancel')) throw new HttpError(403, 'Only a manager can cancel bills.', 'forbidden');
+      if (!can('order.cancel')) throw new HttpError(403, 'Only an owner can cancel bills.', 'forbidden');
       const r = await tx.order.updateMany({ where: { id, status: 'running' }, data: { status: 'cancelled', cancelledAt: new Date() } });
       if (!r.count) throw new HttpError(409, 'Only open bills can be cancelled.', 'closed');
       await audit(tx, actor, 'Order cancelled', 'order', billNo(o.no), { status: 'running', total: o.total }, { status: 'cancelled' });

@@ -165,6 +165,49 @@ const ph = await fetch(BASE + r.j.photo);
 ok(ph.status === 200 && ph.headers.get('content-type') === 'image/jpeg' && ph.headers.get('x-content-type-options') === 'nosniff', 'photo served as image/jpeg with nosniff');
 ok((await owner('DELETE', '/api/menu/m121/photo')).s === 200 && (await fetch(BASE + '/api/photo/m121')).status === 404, 'photo removed');
 
+// Worker permissions, table service and role changes on a disposable database.
+const worker = client();
+const general = await mk('Shift Worker', 'worker', '5872');
+ok(general?.role === 'worker', 'owner creates worker');
+const workerLogin = () => worker('POST', '/api/auth/login', {staffId: general.id, pin:'5872'});
+const login = await workerLogin();
+ok(login.s === 200 && login.j.permissions.includes('order.kitchen') && !login.j.permissions.includes('order.settle'), 'worker login has operational permissions');
+const wf = '/api/staff/' + general.id;
+for (const [verb,path,body] of [
+  ['GET','/api/export'], ['GET','/api/staff'], ['PATCH',wf,{role:'manager'}],
+  ['POST','/api/staff',{name:'Another',role:'manager',pin:'4567'}],
+  ['PUT','/api/config',{}], ['DELETE','/api/orders',{}],
+  ['POST','/api/menu/m121/avail',{avail:false}]
+]) ok((await worker(verb,path,body)).s === 403, 'worker blocked from '+verb+' '+path);
+const dine = {type:'dine',tableId:'B2',items:[{mid:'m120',qty:1}]};
+ok((await worker('POST','/api/orders',{...dine,discVal:5})).s === 403,'worker cannot discount');
+const created = await worker('POST','/api/orders',dine);
+ok(created.s===201 && created.j.order.tableId==='B2','worker opens table order');
+const url = '/api/orders/'+created.j.order.id;
+const added = await worker('POST',url+'/items',{items:dine.items});
+ok(added.s===200 && added.j.order.items.length===2,'worker adds items to table');
+const pay = {op:'settle',method:'Cash',expectedTotal:added.j.order.total,expectedKot:added.j.order.kotNo};
+ok((await worker('PATCH',url,pay)).s===403,'worker cannot collect payment');
+ok((await worker('PATCH',url,{op:'cancel'})).s===403,'worker cannot cancel bill');
+ok((await worker('PATCH',url,{op:'ks',ks:'preparing'})).s===200,'worker starts cooking');
+ok((await worker('PATCH',url,{op:'done',index:0,done:true})).s===200,'worker ticks item');
+ok((await cashier('PATCH',url,pay)).s===200,'cashier can settle worker order');
+const board = (await worker('GET','/api/state?audit=1')).j;
+const ticket = board.orders.find(x => x.id===created.j.order.id);
+ok(board.replaceOrders && !board.audit && ticket?.status==='paid' && !('total' in ticket) && !('method' in ticket),'worker board excludes financial history and audit');
+for(const ks of ['ready','served']){
+  const result = await worker('PATCH',url,{op:'ks',ks});
+  ok(result.s===200 && !('method' in result.j.order),'worker marks prepaid ticket '+ks);
+}
+ok(!(await worker('GET','/api/state?since=1')).j.orders.some(o=>o.id===ticket.id),'closed bill removed from worker view');
+ok((await owner('PATCH','/api/staff/'+ownerId,{role:'worker'})).s===409,'last owner cannot be demoted');
+ok((await owner('PATCH','/api/staff/'+ownerId,{active:false})).s===409,'last owner cannot be disabled');
+ok((await owner('PATCH',wf,{role:'manager'})).s===200,'owner grants admin access');
+ok((await worker('GET','/api/state')).s===401,'promotion revokes existing session');
+ok((await workerLogin()).s===200 && (await worker('GET','/api/staff')).s===200,'new admin can manage staff after login');
+ok((await owner('PATCH',wf,{role:'worker'})).s===200 && (await worker('GET','/api/staff')).s===401,'demotion revokes admin session');
+ok((await workerLogin()).s===200 && (await worker('GET','/api/staff')).s===403,'demoted worker has restricted access');
+
 // security headers + login lockout
 const h = await fetch(BASE + '/staff');
 ok(h.headers.get('x-frame-options') === 'DENY' && (h.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'"), 'security headers present');

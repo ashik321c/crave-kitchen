@@ -1,3 +1,4 @@
+import { ROLES } from './policy';
 import { z } from 'zod';
 
 const note = z.string().max(80).optional().default('');
@@ -53,8 +54,8 @@ export const configSchema = z.object({
 });
 
 export const availSchema = z.object({ avail: z.boolean() });
-export const staffCreateSchema = z.object({ name: z.string().trim().min(1).max(40), role: z.enum(['waiter', 'kitchen', 'cashier', 'manager']), pin: z.string().regex(/^\d{4,6}$/, '4–6 digits') });
-export const staffPatchSchema = z.object({ name: z.string().trim().min(1).max(40).optional(), role: z.enum(['waiter', 'kitchen', 'cashier', 'manager']).optional(), pin: z.string().regex(/^\d{4,6}$/).optional(), active: z.boolean().optional() });
+export const staffCreateSchema = z.object({ name: z.string().trim().min(1).max(40), role: z.enum(ROLES), pin: z.string().regex(/^\d{4,6}$/, '4–6 digits') });
+export const staffPatchSchema = z.object({ name: z.string().trim().min(1).max(40).optional(), role: z.enum(ROLES).optional(), pin: z.string().regex(/^\d{4,6}$/).optional(), active: z.boolean().optional() });
 export const publicOrderSchema = z.object({ token: z.string().min(8).max(40), items: z.array(lineSchema.extend({ qty: z.number().int().min(1).max(20) })).min(1).max(30), name: z.string().max(40).optional().default('') });
 const phone10 = z.string().max(20).transform((v) => v.replace(/[\s-]/g, '').replace(/^(\+91|0)/, '')).refine((v) => /^[6-9]\d{9}$/.test(v), 'Enter a 10-digit mobile number');
 export const takeawaySchema = z.object({

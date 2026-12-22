@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { handle, json, readBody, HttpError, clientIp } from '@/lib/http';
 import { rateLimit } from '@/lib/rate';
 import { createSession } from '@/lib/auth';
+import { permissionsFor } from '@/lib/policy';
 import { loginSchema } from '@/lib/schemas';
 import { audit } from '@/lib/orders';
 export const dynamic = 'force-dynamic';
@@ -23,5 +24,5 @@ export const POST = handle(async (req) => {
   await db.staff.update({ where: { id: st.id }, data: { failed: 0, lockedUntil: null } });
   await createSession(st.id);
   await db.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
-  return json({ me: { id: st.id, name: st.name, role: st.role } });
+  return json({ permissions: permissionsFor(st.role), me: { id: st.id, name: st.name, role: st.role } });
 });

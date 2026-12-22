@@ -20,7 +20,7 @@ for (const scenario of ['network','stale','success','malformed','changed','full-
   const btn={dataset:{no:'1',kot:'2',total:scenario==='changed'?'840':'882'},isConnected:true};
   let writes=0, prints=0, successes=0;
   const ctx={MODE:scenario==='full-storage'?'local':'api',S:{audit:[]},KEY:'test',audit(){},
-    localStorage:{setItem(){throw Error('storage full')}},canAct:()=>true,orderByNo:()=>o,
+    localStorage:{setItem(){throw Error('storage full')}},perm:()=>true,canAct:()=>true,orderByNo:()=>o,
     $:()=>null,ui:{settleMethod:'Cash'},who:()=>'',fm:String,billNo:String,
     api:async()=>{writes++;if(['network','stale'].includes(scenario))throw {code:scenario};
       if(scenario==='malformed')return {};

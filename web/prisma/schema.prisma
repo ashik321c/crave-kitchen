@@ -56,7 +56,7 @@ model DiningTable {
 model Staff {
   id          String    @id @default(cuid())
   name        String
-  role        String // waiter | kitchen | cashier | manager
+  role        String // worker | waiter | kitchen | cashier | manager (Owner/Admin)
   pinHash     String
   active      Boolean   @default(true)
   failed      Int       @default(0)

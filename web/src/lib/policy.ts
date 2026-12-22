@@ -1,15 +1,16 @@
 // P9 — the permission matrix in ONE place. Default deny: an action not listed for a role is refused.
-export type Role = 'waiter' | 'kitchen' | 'cashier' | 'manager';
-export const ROLES: Role[] = ['waiter', 'kitchen', 'cashier', 'manager'];
+// Existing Owner/Admin accounts use the persistent manager key.
+export const ROLES = ['worker', 'waiter', 'kitchen', 'cashier', 'manager'] as const;
+export type Role = typeof ROLES[number];
 
 const MATRIX = {
-  'state.read': ['waiter', 'kitchen', 'cashier', 'manager'],
-  'order.create': ['waiter', 'cashier', 'manager'],
+  'state.read': ['worker', 'waiter', 'kitchen', 'cashier', 'manager'],
+  'order.create': ['worker', 'waiter', 'cashier', 'manager'],
   'order.discount': ['cashier', 'manager'],
-  'order.addItems': ['waiter', 'cashier', 'manager'],
-  'order.review': ['waiter', 'cashier', 'manager'], // accept / reject customer QR orders
-  'order.kitchen': ['kitchen', 'manager'], // new → preparing → ready, tick items
-  'order.serve': ['waiter', 'kitchen', 'cashier', 'manager'], // ready → served
+  'order.addItems': ['worker', 'waiter', 'cashier', 'manager'],
+  'order.review': ['worker', 'waiter', 'cashier', 'manager'], // accept / reject customer QR orders
+  'order.kitchen': ['worker', 'kitchen', 'manager'], // new → preparing → ready, tick items
+  'order.serve': ['worker', 'waiter', 'kitchen', 'cashier', 'manager'], // ready → served
   'order.settle': ['cashier', 'manager'],
   'order.cancel': ['manager'],
   'menu.avail': ['waiter', 'kitchen', 'cashier', 'manager'],
