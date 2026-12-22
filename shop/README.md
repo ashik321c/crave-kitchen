@@ -9,7 +9,7 @@ This is a separate installation with a fresh database. It does not replicate to 
 ## First setup
 
 1. Install Docker with Compose v2 and Node.js 24 on the counter computer. Enable automatic startup for Docker and keep the computer awake. Reserve a fixed address on the router, for example 192.168.1.50. Use a private staff network with no public port forwarding. Keep the router and counter on backup power.
-2. Use the internet for the first build and image downloads. In a Bash terminal at the project root, substitute the actual reserved address below. Choose a private six-digit owner PIN. The prompt hides input.
+2. Use the internet for the first build and image downloads. In a Bash terminal at the project root, substitute the actual reserved address below. Choose a private four-digit owner PIN. The prompt hides input.
 
 ```bash
 read -rs -p 'Initial owner PIN ' OWNER_PIN

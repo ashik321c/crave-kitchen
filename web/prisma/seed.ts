@@ -30,7 +30,7 @@ async function main() {
   }
   if ((await db.staff.count()) === 0) {
     const pin = process.env.OWNER_PIN || '';
-    if (!/^\d{4,6}$/.test(pin)) throw new Error('OWNER_PIN (4–6 digits) must be set to create the first Owner account.');
+    if (!/^\d{4}$/.test(pin)) throw new Error('OWNER_PIN (4 digits) must be set to create the first Owner account.');
     await db.staff.create({ data: { name: 'Owner', role: 'manager', pinHash: await bcrypt.hash(pin, 10) } });
     console.log('Created Owner account (manager)');
   }

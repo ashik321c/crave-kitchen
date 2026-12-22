@@ -23,8 +23,14 @@ const staffList = (await anon('GET', '/api/auth/staff')).j.staff;
 const ownerId = staffList.find((x) => x.role === 'manager').id;
 
 ok((await anon('GET', '/api/state')).s === 401, 'state requires login');
-ok((await owner('POST', '/api/auth/login', { staffId: ownerId, pin: '000000' === PIN ? '111111' : '000000' })).s === 401, 'wrong PIN refused');
+ok((await owner('POST', '/api/auth/login', { staffId: ownerId, pin: '0000' === PIN ? '1111' : '0000' })).s === 401, 'wrong PIN refused');
 ok((await owner('POST', '/api/auth/login', { staffId: ownerId, pin: PIN })).s === 200, 'owner login');
+
+for (const pin of ['123', '12345', '123456', '1a23']) {
+  ok((await anon('POST','/api/auth/login',{staffId:ownerId,pin})).s===400,'invalid PIN rejected at login');
+  ok((await owner('POST','/api/staff',{name:'Invalid',role:'worker',pin})).s===400,'invalid PIN rejected at creation');
+  ok((await owner('PATCH','/api/staff/'+ownerId,{pin})).s===400,'invalid PIN rejected on reset');
+}
 
 // staff accounts
 const mk = async (name, role, pin) => (await owner('POST', '/api/staff', { name, role, pin })).j.staff;

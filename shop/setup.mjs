@@ -13,7 +13,7 @@ function compose(...args) {
   const result = spawnSync('docker',['compose',...args],{stdio:'inherit'});
   if (result.error || result.status !== 0) throw result.error || Error('Compose failed. See output above.');
 }
-if (!process.env.OWNER_PIN?.match(/^\d{4,6}$/)) throw Error('Set OWNER_PIN for initial setup.');
+if (!process.env.OWNER_PIN?.match(/^\d{4}$/)) throw Error('Set a four-digit OWNER_PIN for initial setup.');
 try {
   writeFileSync('.env', 'SHOP_IP='+ip+'\nDB_PASSWORD='+randomBytes(32).toString('hex')+'\n',{flag:'wx',mode:0o600});
 } catch(e) {

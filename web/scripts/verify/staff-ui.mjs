@@ -8,13 +8,15 @@ const source = fs.readFileSync(new URL('../../../restaurant-erp.html', import.me
 new vm.Script(source);
 const elements = {};
 const noop = () => {};
+const handlers = {};
 const document = {
   querySelector: key => elements[key] ??= {innerHTML:'', setAttribute:noop, focus:noop},
-  body:{classList:{add:noop,remove:noop}}, documentElement:{setAttribute:noop},addEventListener:noop
+  body:{classList:{add:noop,remove:noop,contains:()=>true}}, documentElement:{setAttribute:noop},addEventListener:(event,fn)=>{handlers[event]=fn}
 };
 const ctx = {document,window:{addEventListener:noop,scrollTo:noop},location:{hash:''},setTimeout:noop,clearTimeout:noop};
 vm.runInNewContext(source.slice(0,source.indexOf('/* ============ boot')) + `
   MODE='api'; S=baseData(); S.orders=[]; S.pending=[];
+  LOGIN.staff=[{id:'b',name:'B',role:'worker'},{id:'a',name:'Owner',role:'manager'}];
   window.loginAs=function(role,permissions){
     PERMS=permissions;STAFF={id:'a',name:'Staff',role:role};ME='a';CAN_ADMIN=perm('config.write');route();
   };
@@ -24,6 +26,29 @@ vm.runInNewContext(source.slice(0,source.indexOf('/* ============ boot')) + `
   };
   window.clickFree=function(){A['table-free']({dataset:{id:'A1'}})};
 })();`,ctx);
+function tap(act,data={}) {
+  handlers.click({target:{closest:()=>({dataset:{act,...data}})}});
+}
+function key(key) {handlers.keydown({key,preventDefault:noop});}
+function checkSlots(total,filled) {
+  const view=elements['#view'].innerHTML;
+  assert.equal((view.match(/<i class="[f]?"><\/i>/g)||[]).length,total);
+  assert.equal((view.match(/<i class="f"><\/i>/g)||[]).length,filled);
+}
+tap('login-pick',{id:'b'});
+checkSlots(4,0);
+for (const k of '012345') tap('login-key',{k});
+checkSlots(4,4);
+tap('login-key',{k:'⌫'});
+checkSlots(4,3);
+tap('login-pick',{id:'a'});
+checkSlots(4,0);
+for (const k of '987654') key(k);
+checkSlots(4,4);
+key('Backspace');
+checkSlots(4,3);
+assert.match(elements['#view'].innerHTML,/4-digit PIN/);
+console.log('Four-digit keypad and keyboard passed');
 function enter(role,hash) {
   ctx.location.hash=hash;
   ctx.window.loginAs(role,permissionsFor(role));
