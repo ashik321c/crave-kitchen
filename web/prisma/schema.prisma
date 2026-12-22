@@ -28,6 +28,7 @@ model MenuItem {
   price     Int
   cat       String
   veg       Boolean
+  serveDirect Boolean @default(false)
   avail     Boolean  @default(true)
   sort      Int      @default(0)
   photo     String   @default("") // "/dishes/m1.jpg" (demo) or "/api/photo/m1?v=…" (uploaded); "" = placeholder
@@ -129,6 +130,7 @@ model OrderItem {
   qty     Int
   size    String  @default("")
   note    String  @default("")
+  serveDirect Boolean @default(false)
   done    Boolean @default(false)
   kot     Int?
 

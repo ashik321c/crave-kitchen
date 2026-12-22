@@ -50,7 +50,7 @@ export function toClient(o: OrderFull) {
     gst: o.gstBp / 100,
     by: o.byId || '',
     byName: o.byName,
-    items: o.items.map((i) => ({ mid: i.mid, name: i.name, size: i.size, price: i.price, cat: i.cat, veg: i.veg, qty: i.qty, note: i.note, done: i.done, kot: i.kot })),
+    items: o.items.map((i) => ({ mid: i.mid, name: i.name, size: i.size, price: i.price, cat: i.cat, veg: i.veg, qty: i.qty, note: i.note, serveDirect: i.serveDirect, done: i.done, kot: i.kot })),
   };
 }
 
@@ -60,8 +60,8 @@ export function forWorker(o: OrderFull) {
   if (o.status !== 'paid') return ticket;
   const { id, no, kotNo, type, tableId, customer, status, ks, createdAt, by, byName } = ticket;
   return { id, no, kotNo, type, tableId, customer, status, ks, createdAt, by, byName,
-    items: ticket.items.map(({ mid, name, size, qty, note, done, kot, veg }) =>
-      ({ mid, name, size, qty, note, done, kot, veg })) };
+    items: ticket.items.map(({ mid, name, size, qty, note, serveDirect, done, kot, veg }) =>
+      ({ mid, name, size, qty, note, serveDirect, done, kot, veg })) };
 }
 
 export async function audit(tx: Tx, actor: Actor, action: string, entity: string, ref: string, before?: unknown, after?: unknown) {
@@ -97,7 +97,7 @@ async function buildLines(tx: Tx, lines: LineIn[]) {
       if (!pick) throw new HttpError(400, `Choose a size for ${m.name}.`, 'need_size');
       price = pick.p; size = pick.n;
     } else if (l.size) throw new HttpError(400, `${m.name} has no sizes any more. Refresh the menu.`, 'bad_size');
-    return { mid: m.id, name: m.name, size, price, cat: m.cat, veg: m.veg, qty: l.qty, note: (l.note || '').trim(), done: false };
+    return { mid: m.id, name: m.name, size, price, cat: m.cat, veg: m.veg, qty: l.qty, note: (l.note || '').trim(), serveDirect: m.serveDirect, done: m.serveDirect };
   });
 }
 
@@ -155,7 +155,7 @@ export async function createStaffOrder(staff: StaffCtx, input: CreateIn) {
       data: {
         no: n.order, kotNo: n.kot, type: input.type, tableId: input.type === 'dine' ? input.tableId! : null,
         customer: input.type === 'dine' ? '' : (input.customer || '').trim(), phone: input.type === 'dine' ? '' : (input.phone || '').trim(),
-        status: 'running', ks: 'new', source: 'staff', sub: t.sub, disc: t.disc, discLabel: t.disc ? (dt === 'pct' ? dv + '%' : '₹' + t.disc) : '',
+        status: 'running', ks: items.every(i => i.serveDirect) ? 'served' : 'new', source: 'staff', sub: t.sub, disc: t.disc, discLabel: t.disc ? (dt === 'pct' ? dv + '%' : '₹' + t.disc) : '',
         tax: t.tax, total: t.total, gstBp: s.gstBp, byId: staff.id, byName: staff.name,
         items: { create: items.map((it, i) => ({ ...it, pos: i, kot: n.kot })) },
       },
@@ -221,22 +221,26 @@ export async function acceptPending(staff: StaffCtx | null, id: string) {
   return db.$transaction(async (tx) => {
     const p = await loadOrder(tx, id);
     if (!p || p.status !== 'pending') throw new HttpError(409, 'This customer order was already handled.', 'handled');
+    if (await tx.menuItem.count({ where: { id: { in: p.items.map(i => i.mid) }, avail: false } })) {
+      throw new HttpError(409, 'An item is now sold out. Check the order before accepting.', 'sold_out');
+    }
+    const directOnly = p.items.every(i => i.serveDirect);
     const open = p.tableId ? await openBillFor(tx, p.tableId) : null;
     if (open) {
       const n = await nextNumbers(tx, false);
       const base = open.items.length;
-      await tx.orderItem.createMany({ data: p.items.map((it, i) => ({ orderId: open.id, pos: base + i, mid: it.mid, name: it.name, size: it.size, price: it.price, cat: it.cat, veg: it.veg, qty: it.qty, note: it.note, done: false, kot: n.kot })) });
+      await tx.orderItem.createMany({ data: p.items.map((it, i) => ({ orderId: open.id, pos: base + i, mid: it.mid, name: it.name, size: it.size, price: it.price, cat: it.cat, veg: it.veg, qty: it.qty, note: it.note, serveDirect: it.serveDirect, done: it.serveDirect, kot: n.kot })) });
       const all = [...open.items, ...p.items];
       const pct = /%$/.test(open.discLabel);
       const t = calcTotals(all, pct ? 'pct' : 'flat', pct ? parseFloat(open.discLabel) : open.disc, open.gstBp / 100);
-      await tx.order.update({ where: { id: open.id }, data: { sub: t.sub, disc: t.disc, tax: t.tax, total: t.total, kotNo: n.kot, ks: 'new' } });
+      await tx.order.update({ where: { id: open.id }, data: { sub: t.sub, disc: t.disc, tax: t.tax, total: t.total, kotNo: n.kot, ...(directOnly ? {} : { ks: 'new' }) } });
       await tx.order.update({ where: { id: p.id }, data: { status: 'merged', mergedInto: open.id } });
       await audit(tx, actor, 'QR order accepted (added to bill)', 'order', billNo(open.no), { total: open.total }, { total: t.total, kot: kotNo(n.kot) });
       return (await loadOrder(tx, open.id))!;
     }
     const n = await nextNumbers(tx, true);
     await tx.orderItem.updateMany({ where: { orderId: p.id }, data: { kot: n.kot } });
-    await tx.order.update({ where: { id: p.id }, data: { status: 'running', no: n.order, kotNo: n.kot, createdAt: new Date(), byId: staff?.id ?? null, byName: staff ? staff.name + ' (QR)' : 'Customer (QR)' } });
+    await tx.order.update({ where: { id: p.id }, data: { status: 'running', ks: directOnly ? 'served' : 'new', no: n.order, kotNo: n.kot, createdAt: new Date(), byId: staff?.id ?? null, byName: staff ? staff.name + ' (QR)' : 'Customer (QR)' } });
     await audit(tx, actor, 'QR order accepted', 'order', billNo(n.order), { status: 'pending' }, { status: 'running', kot: kotNo(n.kot) });
     return (await loadOrder(tx, p.id))!;
   });
@@ -262,7 +266,7 @@ export async function addItems(staff: StaffCtx, id: string, lines: LineIn[]) {
     const all = [...o.items, ...items];
     const pct = /%$/.test(o.discLabel);
     const t = calcTotals(all, pct ? 'pct' : 'flat', pct ? parseFloat(o.discLabel) : o.disc, o.gstBp / 100);
-    await tx.order.update({ where: { id }, data: { sub: t.sub, disc: t.disc, tax: t.tax, total: t.total, kotNo: n.kot, ks: 'new' } });
+    await tx.order.update({ where: { id }, data: { sub: t.sub, disc: t.disc, tax: t.tax, total: t.total, kotNo: n.kot, ...(items.every(i => i.serveDirect) ? {} : { ks: 'new' }) } });
     await audit(tx, actorOf(staff), 'Items added', 'order', billNo(o.no), { total: o.total }, { total: t.total, kot: kotNo(n.kot), lines: items.length });
     return (await loadOrder(tx, id))!;
   });
@@ -296,7 +300,7 @@ export async function applyOp(staff: StaffCtx, id: string, input: OpIn, can: (a:
     } else if (input.op === 'done') {
       if (!can('order.kitchen')) throw new HttpError(403, 'Only the kitchen can tick dishes.', 'forbidden');
       const it = o.items[input.index];
-      if (!it) throw new HttpError(400, 'Unknown dish line.', 'bad_index');
+      if (!it || it.serveDirect) throw new HttpError(400, 'Unknown kitchen line.', 'bad_index');
       await tx.orderItem.update({ where: { id: it.id }, data: { done: input.done } });
       await tx.order.update({ where: { id }, data: { updatedAt: new Date() } });
     } else if (input.op === 'settle') {

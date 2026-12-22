@@ -17,7 +17,7 @@ async function main() {
   await db.counter.upsert({ where: { id: 'main' }, update: {}, create: { id: 'main' } });
   if ((await db.menuItem.count()) === 0) {
     const photo = (id: string) => (fs.existsSync(path.join(process.cwd(), 'public/dishes', id + '.jpg')) ? `/dishes/${id}.jpg` : '');
-    await db.menuItem.createMany({ data: MENU.map((d, i) => ({ id: d.id, name: d.name, price: d.price, cat: d.cat, veg: d.veg, avail: d.avail !== false, sort: i, photo: photo(d.id), sizes: d.sizes ?? undefined })) });
+    await db.menuItem.createMany({ data: MENU.map((d, i) => ({ id: d.id, name: d.name, price: d.price, cat: d.cat, veg: d.veg, serveDirect: d.name === "Mineral Water", avail: d.avail !== false, sort: i, photo: photo(d.id), sizes: d.sizes ?? undefined })) });
     console.log('Seeded', MENU.length, 'dishes');
   }
   if ((await db.diningTable.count()) === 0) {

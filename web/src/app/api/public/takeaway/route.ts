@@ -21,12 +21,12 @@ export const GET = handle(async (req) => {
   rateLimit('pub-take-status:' + clientIp(req), 120, 60_000);
   const pairs = (req.nextUrl.searchParams.get('o') || '').split(',').map((x) => x.split('.')).filter((p) => p.length === 2 && /^[a-z0-9]{10,40}$/.test(p[0]) && /^[A-Za-z0-9_-]{20,40}$/.test(p[1])).slice(0, 5);
   if (!pairs.length) return json({ orders: [] });
-  const rows = await db.order.findMany({ where: { id: { in: pairs.map((p) => p[0]) }, type: 'take', source: 'qr' }, include: { items: { select: { qty: true, name: true, size: true } } } });
+  const rows = await db.order.findMany({ where: { id: { in: pairs.map((p) => p[0]) }, type: 'take', source: 'qr' }, include: { items: { select: { serveDirect: true, qty: true, name: true, size: true } } } });
   const keyOf = new Map(pairs.map((p) => [p[0], sha256(p[1])]));
   const same = (a: string, b: string) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
   return json({
     orders: rows.filter((r) => r.pickKey && same(r.pickKey, keyOf.get(r.id) || '')).map((r) => ({
-      ref: r.id, status: r.status, ks: r.ks, bill: r.no, merged: false, total: r.total, createdAt: r.createdAt.getTime(),
+      ref: r.id, directOnly: r.items.every(i => i.serveDirect), status: r.status, ks: r.ks, bill: r.no, merged: false, total: r.total, createdAt: r.createdAt.getTime(),
       items: r.items.map((i) => i.qty + '× ' + i.name + (i.size ? ' (' + i.size + ')' : '')),
     })),
   });

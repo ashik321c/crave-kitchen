@@ -18,9 +18,10 @@ export const PUT = handle(async (req) => {
       const e = existing.get(m.id);
       const sizes = m.sizes && m.sizes.length ? SIZE_NAMES.map((n) => m.sizes!.find((x) => x.n === n)).filter((x): x is { n: (typeof SIZE_NAMES)[number]; p: number } => !!x) : null;
       const price = sizes ? Math.min(...sizes.map((x) => x.p)) : m.price;
-      const data = { name: m.name, price, cat: m.cat, veg: m.veg, sizes: sizes ?? Prisma.DbNull };
+      const serveDirect = m.serveDirect ?? e?.serveDirect ?? false;
+      const data = { serveDirect, name: m.name, price, cat: m.cat, veg: m.veg, sizes: sizes ?? Prisma.DbNull };
       if (!e) { await tx.menuItem.create({ data: { id: m.id, ...data, sort: i } }); changes.push('added ' + m.name); }
-      else if (e.name !== m.name || e.price !== price || e.cat !== m.cat || e.veg !== m.veg || JSON.stringify(sizesOf(e.sizes)) !== JSON.stringify(sizes ?? [])) {
+      else if (e.serveDirect !== serveDirect || e.name !== m.name || e.price !== price || e.cat !== m.cat || e.veg !== m.veg || JSON.stringify(sizesOf(e.sizes)) !== JSON.stringify(sizes ?? [])) {
         await tx.menuItem.update({ where: { id: m.id }, data });
         if (JSON.stringify(sizesOf(e.sizes)) !== JSON.stringify(sizes ?? [])) changes.push(`${m.name} sizes ${sizes ? sizes.map((x) => x.n[0] + ' ₹' + x.p).join(' / ') : 'off'}`);
         else if (e.price !== price) changes.push(`${m.name} ₹${e.price}→₹${price}`); else changes.push('edited ' + m.name);

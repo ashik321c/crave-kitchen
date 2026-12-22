@@ -214,6 +214,37 @@ ok((await workerLogin()).s===200 && (await worker('GET','/api/staff')).s===200,'
 ok((await owner('PATCH',wf,{role:'worker'})).s===200 && (await worker('GET','/api/staff')).s===401,'demotion revokes admin session');
 ok((await workerLogin()).s===200 && (await worker('GET','/api/staff')).s===403,'demoted worker has restricted access');
 
+// Direct-service lines are billed but never require preparation.
+const water=[{mid:'m146',qty:2}];
+const waterOrder=await waiter('POST','/api/orders',{type:'take',customer:'Direct',items:water});
+const direct=waterOrder.j.order;
+ok(direct?.ks==='served' && direct.status==='running' && direct.sub===60 && direct.items[0].done && direct.items[0].serveDirect,'water served immediately, bill stays open');
+const mixed=(await waiter('POST','/api/orders',{type:'dine',tableId:'G1',items:[...water,{mid:'m120',qty:1}]})).j.order;
+const mixPath='/api/orders/'+mixed.id;
+ok(mixed.ks==='new' && mixed.items[0].done && !mixed.items[1].done && mixed.sub>60,'mixed order includes both lines on bill');
+ok((await kitchen('PATCH',mixPath,{op:'done',index:0,done:false})).s===400,'cannot send water back to prep');
+ok((await kitchen('PATCH',mixPath,{op:'done',index:1,done:true})).s===200,'kitchen ticks original index');
+await kitchen('PATCH',mixPath,{op:'ks',ks:'preparing'});
+ok((await waiter('POST',mixPath+'/items',{items:water})).j.order.ks==='preparing','water addition preserves kitchen progress');
+const gToken=(await db.query(`SELECT token FROM "DiningTable" WHERE id='G1'`)).rows[0].token;
+const qrWater=await anon('POST','/api/public/order',{token:gToken,items:water});
+const reviewWater='/api/orders/'+qrWater.j.ref+'/review';
+const waterStock='/api/menu/m146/avail';
+ok((await kitchen('POST',waterStock,{avail:false})).s===200,'kitchen marks sold out');
+ok((await anon('GET','/api/public/menu')).j.menu.find(m=>m.id==='m146').avail===false,'sold out on customer menu');
+ok((await waiter('POST','/api/orders',{type:'take',customer:'Sold',items:water})).s===409,'sold out blocks staff order');
+ok((await waiter('POST',reviewWater,{decision:'accept'})).s===409,'sold out blocks pending QR acceptance');
+ok((await kitchen('POST',waterStock,{avail:true})).s===200,'kitchen restores availability');
+const mergedWater=await waiter('POST',reviewWater,{decision:'accept'});
+ok(mergedWater.j.order?.ks==='preparing' && mergedWater.j.order.items.at(-1).serveDirect,'QR water preserves mixed ticket state');
+cfg.menu.find(m=>m.id==='m146').serveDirect=false;
+ok((await kitchen('PUT','/api/config',cfg)).s===403,'kitchen cannot change preparation rules');
+ok((await owner('PUT','/api/config',cfg)).s===200,'owner can change preparation rules');
+const changed=await waiter('POST','/api/orders',{type:'take',customer:'Changed',items:water});
+ok(changed.j.order?.ks==='new' && (await owner('GET','/api/state?since=0')).j.orders.find(o=>o.id===direct.id).items[0].serveDirect,'only future orders change');
+cfg.menu.find(m=>m.id==='m146').serveDirect=true;
+await owner('PUT','/api/config',cfg);
+
 // security headers + login lockout
 const h = await fetch(BASE + '/staff');
 ok(h.headers.get('x-frame-options') === 'DENY' && (h.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'"), 'security headers present');
@@ -222,6 +253,22 @@ const lw = client();
 for (let i = 0; i < 5; i++) await lw('POST', '/api/auth/login', { staffId: k.id, pin: '0000' });
 ok((await lw('POST', '/api/auth/login', { staffId: k.id, pin: '5432' })).s === 429, 'account locks after 5 wrong PINs');
 
+// Historical reports use payment time and an inclusive local calendar interval.
+const reportUrl='/api/reports?from=2024-02-29&to=2024-02-29&compareFrom=2024-02-28&compareTo=2024-02-28&zone=Asia%2FKolkata';
+ok((await worker('GET',reportUrl)).s===403 && (await cashier('GET',reportUrl)).s===403,'sales reports restricted to admins');
+ok((await owner('GET',reportUrl.replace('to=2024-02-29','to=2024-02-27'))).s===400,'reversed dates rejected');
+const original=(await db.query('SELECT "paidAt"::text AS stamp,total FROM "Order" WHERE id=$1',[o1.id])).rows[0];
+const setTime=stamp=>db.query('UPDATE "Order" SET "paidAt"=$1 WHERE id=$2',[stamp,o1.id]);
+try {
+  await setTime('2024-02-28 18:30:00');
+  const leap=await owner('GET',reportUrl);
+  const row=leap.j.days?.[0];
+  ok(row?.k==='2024-02-29' && row.net===original.total && row.cash+row.card+row.upi===row.net && leap.j.items.length>0,'local midnight included in historical sales and items');
+  await setTime('2024-02-29 18:30:00');
+  ok((await owner('GET',reportUrl)).j.days?.length===0,'next midnight excluded');
+  await setTime('2024-02-28 18:29:59');
+  ok((await owner('GET',reportUrl)).j.previous===original.total,'previous period total');
+} finally { await setTime(original.stamp); }
 await db.end();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -50,6 +50,7 @@ export const configSchema = z.object({
     price: z.number().int().min(1).max(100000),
     cat: z.string().min(1).max(30),
     veg: z.boolean(),
+    serveDirect: z.boolean().optional(),
     sizes: sizesSchema.optional().nullable(),
   })).max(500),
 });

@@ -11,7 +11,7 @@ export type MenuInfo = {
   address?: string; phone?: string; table?: { name: string; zone: string }; menu: Dish[];
 };
 type Line = { mid: string; size: string; qty: number; note: string };
-type Sent = { ref: string; status: string; ks: string; bill: number | null; merged: boolean; total: number; createdAt: number; items: string[] };
+type Sent = { directOnly?: boolean; ref: string; status: string; ks: string; bill: number | null; merged: boolean; total: number; createdAt: number; items: string[] };
 export type Mode = { kind: 'table'; token: string } | { kind: 'take' };
 
 const CAT_ORDER = ['Mandi & Madfoon', 'Al Faham & Grills', 'Shawarma & Rolls', 'Arabic Starters', 'Breads & Rice', 'Desserts', 'Juices & Shakes', 'Mojitos', 'Tea & Drinks'];
@@ -29,6 +29,7 @@ function statusLabel(o: Sent, mode: Mode, approval: boolean) {
   if (o.status === 'rejected' || o.status === 'cancelled') return { text: take ? 'Not accepted. Please call us.' : 'Not accepted. Please ask a staff member.', tone: 'bad' };
   if (o.status === 'paid') return { text: 'Paid. Thank you!', tone: 'ok' };
   const ref = take && o.bill ? ` · Order ${billNo(o.bill)}` : '';
+  if (o.directOnly) return { text: (take ? 'Ready for pickup' : 'Confirmed · No preparation needed') + ref, tone: 'ok' };
   if (o.ks === 'new') return { text: (take ? 'Confirmed, sent to the kitchen' : 'Sent to the kitchen') + ref, tone: 'ok' };
   if (o.ks === 'preparing') return { text: 'Being prepared' + ref, tone: 'warn' };
   if (o.ks === 'ready') return { text: (take ? 'Ready for pickup' : 'Ready, coming to your table') + ref, tone: 'ok' };
@@ -168,7 +169,7 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
       const next = [...refs, take ? `${j.ref}.${j.key}` : (j.ref as string)]; setRefs(next); writeRefs(mode, next);
       try { localStorage.setItem('crev_me', JSON.stringify({ name: name.trim(), phone: take ? phone : '' })); } catch { /* ignore */ }
       setCart([]); setSheet(false); window.scrollTo({ top: 0, behavior: 'smooth' });
-      say(take ? 'Order sent! We will confirm it shortly.' : info?.requireApproval ? 'Order sent! A staff member will confirm it shortly.' : 'Order sent to the kitchen!');
+      say(take ? 'Order sent! We will confirm it shortly.' : info?.requireApproval ? 'Order sent! A staff member will confirm it shortly.' : 'Order received!');
     } catch { say('Order status unknown. Check with the restaurant before sending again.'); }
     finally { setSending(false); }
   }
@@ -280,7 +281,7 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
                       <div className="flex items-start gap-2"><span className={`vm mt-1.5 ${m.veg ? '' : 'nv'}`} aria-label={m.veg ? 'Veg' : 'Non-veg'} /><span className="font-hand text-[19px] font-bold leading-tight text-chalk">{m.name}</span></div>
                       <div className="chalk-text mt-1 font-chalk text-[28px] font-bold leading-none text-gold">{m.sizes.length > 1 && <span className="mr-1 font-hand text-sm font-normal text-chalkdim">from</span>}{money(m.price)}</div>
                       {m.sizes.length > 0 && <div className="mt-1 font-hand text-[13px] text-chalkdim">{m.sizes.map((s) => s.n + ' ' + money(s.p)).join(' · ')}</div>}
-                      {!m.avail && <div className="mt-1 font-hand text-sm font-bold uppercase text-[#FF9B8A]">Sold out today</div>}
+                      {!m.avail && <div className="mt-1 font-hand text-sm font-bold uppercase text-[#FF9B8A]">Sold out</div>}
                       {n > 0 && m.sizes.length > 0 && <div className="mt-1 font-hand text-sm font-bold text-gold">✓ {n} in your order</div>}
                     </button>
                     <div className="relative w-28 flex-none pb-4">
@@ -416,7 +417,7 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
               <p className="text-xs text-muted">{take ? 'You pay when you pick up your order.' : 'You pay at the counter or to your waiter after your meal.'}</p>
               <p className="text-xs text-muted">{take ? 'We use your name and number only for this order. ' : ''}<a href="/privacy" className="underline">Privacy notice</a></p>
             </div>
-            <button disabled={!cart.length || sending} onClick={send} className="mt-4 h-14 w-full rounded-2xl bg-brand text-lg font-bold text-white disabled:opacity-50">{sending ? 'Sending…' : take ? 'Send takeaway order' : 'Send order to kitchen'}</button>
+            <button disabled={!cart.length || sending} onClick={send} className="mt-4 h-14 w-full rounded-2xl bg-brand text-lg font-bold text-white disabled:opacity-50">{sending ? 'Sending…' : take ? 'Send takeaway order' : 'Place order'}</button>
           </div>
         </div>
       )}
