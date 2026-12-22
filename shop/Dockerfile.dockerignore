@@ -1,0 +1,12 @@
+**
+!restaurant-erp.html
+!web/
+!web/**
+web/node_modules
+web/.next
+web/.env*
+web/.vercel
+web/src/generated
+web/.pglite
+web/next-env.d.ts
+web/*.tsbuildinfo

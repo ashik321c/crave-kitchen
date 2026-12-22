@@ -1,0 +1,48 @@
+name: crave-shop
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kitchen
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run setup first}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kitchen"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [inside]
+  app:
+    build:
+      context: ..
+      dockerfile: shop/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SHOP_LOCAL: "1"
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/kitchen
+      APP_URL: https://${SHOP_IP:?Set shop IP}
+    networks: [inside]
+  gateway:
+    image: caddy:2-alpine
+    depends_on: [app]
+    restart: unless-stopped
+    ports:
+      - "${SHOP_IP}:443:443"
+    environment:
+      SHOP_IP: ${SHOP_IP}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    networks: [inside, front]
+networks:
+  inside:
+    internal: true
+  front: {}
+volumes:
+  data: {}
+  certificates: {}

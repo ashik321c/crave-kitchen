@@ -1,3 +1,11 @@
+# CRAVE KITCHEN
+
+For shared billing and kitchen screens during internet outages, follow the [shop Wi-Fi installation guide](shop/README.md). Use the local HTTPS address on every staff device during normal service and outages. This installation has its own database. The existing hosted app and standalone file do not sync into it.
+
+For a development checkout use Node 24 and a disposable PostgreSQL database. In web/ run `npm ci`, set DATABASE_URL, then run `npm run build`, `npm run lint` and `node scripts/verify/checkout.mjs`. Run the API smoke suite only against a disposable migrated and seeded database. The suite writes test data. Refresh all staff tabs after an upgrade because payments now require the reviewed amount and ticket number.
+
+## Original project notes
+
 # CREV KITCHEN — Restaurant ERP (ERP-20261116-7IBG)
 
 POS · Kitchen Display · Tables · Daily Collection · Reports — in one offline file.
