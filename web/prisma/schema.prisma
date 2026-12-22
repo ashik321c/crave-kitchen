@@ -17,6 +17,9 @@ model Setting {
   gstin           String   @default("")
   gstBp           Int      @default(500) // GST in basis points: 500 = 5%
   currency        String   @default("₹")
+  brandFont       String   @default("default")
+  brandColor      String   @default("#1d5a3b")
+  logo            String   @default("")
   requireApproval Boolean  @default(true) // customer QR orders wait for staff Accept
   epoch           Int      @default(0) // bumped when sales data is erased, forces clients to reload
   updatedAt       DateTime @updatedAt

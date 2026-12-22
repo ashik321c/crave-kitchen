@@ -6,7 +6,28 @@ import { CatDoodle, Dallah, Lantern, MandiPot, Squiggle, TeaGlass } from './Dood
 
 type Size = { n: string; p: number };
 type Dish = { id: string; name: string; price: number; cat: string; veg: boolean; avail: boolean; photo: string; sizes: Size[] };
+type Appearance = { font: string; color: string; logo: string };
+const fonts: Record<string, string> = {
+  modern: 'Arial, Helvetica, sans-serif', classic: 'Georgia, serif',
+  rounded: 'ui-rounded, "Trebuchet MS", sans-serif', mono: 'ui-monospace, monospace',
+};
+function brandStyle(a?: Appearance): React.CSSProperties {
+  if (!a) return {};
+  const font = fonts[a.font];
+  const color = a.color;
+  return {
+    ...(font && { '--font-hand': font, '--font-chalk': font, fontFamily: font }),
+    ...(color !== '#1d5a3b' && {
+      '--color-board': 'color-mix(in srgb, ' + color + ' 30%, #0c1017)',
+      '--color-board-2': 'color-mix(in srgb, ' + color + ' 35%, #14181f)',
+      '--color-brand': 'color-mix(in srgb, ' + color + ' 45%, black)',
+      '--color-brand-dark': 'color-mix(in srgb, ' + color + ' 30%, black)',
+      '--color-brand-soft': 'color-mix(in srgb, ' + color + ' 15%, white)',
+    }),
+  } as React.CSSProperties;
+}
 export type MenuInfo = {
+  appearance?: Appearance;
   restaurant: string; currency: string; gstRate: number; requireApproval: boolean;
   address?: string; phone?: string; table?: { name: string; zone: string }; menu: Dish[];
 };
@@ -188,13 +209,14 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
   const dishPrice = dish ? (dish.d.sizes.length ? dish.d.sizes.find((s) => s.n === dish.size)?.p ?? 0 : dish.d.price) : 0;
 
   return (
-    <div className="board relative min-h-dvh">
+    <div className="board relative min-h-dvh" style={brandStyle(info.appearance)}>
     <main className="relative z-[1] mx-auto max-w-xl pb-32">
       <header className="relative overflow-hidden px-5 pb-7 pt-[calc(22px+env(safe-area-inset-top))] text-center">
+        {info.appearance?.logo && <img src={info.appearance.logo} alt="" className="mx-auto mb-3 h-20 w-20 rounded-2xl bg-white object-contain p-1" />}
         <Lantern size={50} className="absolute left-1 top-3 text-gold opacity-80" />
         <TeaGlass size={44} className="absolute right-2 top-5 text-chalk opacity-70" />
         <div className="px-12 font-hand text-[12px] uppercase tracking-[.22em] text-chalkdim">Mandi · Al Faham · Chai</div>
-        <h1 className="chalk-text mt-2 font-chalk text-[50px] font-bold leading-[.95] tracking-wide">{info.restaurant}</h1>
+        <h1 className="chalk-text mt-2 font-chalk text-[clamp(28px,9vw,50px)] font-bold leading-[1.05] wrap-anywhere tracking-wide">{info.restaurant}</h1>
         <Squiggle className="mx-auto mt-1 h-3 w-52 text-gold" />
         <p className="mt-2 font-hand text-[15px] text-chalkdim">{take ? 'Takeaway menu · pay when you pick up' : 'Pick your dishes and order from your table'}</p>
         <div className="mt-3 inline-flex items-center gap-2 rounded-full border-2 border-dashed border-chalk/60 px-4 py-1.5 font-chalk text-2xl">

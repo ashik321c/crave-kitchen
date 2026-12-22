@@ -1,3 +1,4 @@
+import { appearance } from '@/lib/appearance';
 import { db } from '@/lib/db';
 import { handle, json } from '@/lib/http';
 import { requireStaff } from '@/lib/auth';
@@ -15,7 +16,7 @@ export const GET = handle(async () => {
   ]);
   return json({
     v: 1,
-    settings: { name: s?.name, address: s?.address, phone: s?.phone, gstin: s?.gstin, gstRate: (s?.gstBp ?? 500) / 100, currency: s?.currency },
+    settings: { appearance: appearance(s), name: s?.name, address: s?.address, phone: s?.phone, gstin: s?.gstin, gstRate: (s?.gstBp ?? 500) / 100, currency: s?.currency },
     menu: menu.map((m) => ({ id: m.id, name: m.name, price: m.price, cat: m.cat, veg: m.veg, avail: m.avail, serveDirect: m.serveDirect })),
     tables, orders: orders.map(toClient), counters: { order: counter?.order ?? 0, kot: counter?.kot ?? 0 }, audit: [],
   });

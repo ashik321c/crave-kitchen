@@ -1,3 +1,4 @@
+import { appearance } from '@/lib/appearance';
 import { db } from '@/lib/db';
 import { handle, json } from '@/lib/http';
 import { requireStaff } from '@/lib/auth';
@@ -28,7 +29,7 @@ export const GET = handle(async (req) => {
       db.diningTable.findMany({ orderBy: [{ sort: 'asc' }, { id: 'asc' }], select: { id: true, name: true, zone: true, seats: true } }),
     ]);
     config = {
-      settings: { name: s?.name || 'CRAVE KITCHEN', address: s?.address || '', phone: s?.phone || '', gstin: s?.gstin || '', gstRate: (s?.gstBp ?? 500) / 100, currency: s?.currency || '₹', requireApproval: s?.requireApproval ?? true },
+      settings: { appearance: appearance(s), name: s?.name || 'CRAVE KITCHEN', address: s?.address || '', phone: s?.phone || '', gstin: s?.gstin || '', gstRate: (s?.gstBp ?? 500) / 100, currency: s?.currency || '₹', requireApproval: s?.requireApproval ?? true },
       menu: menu.map(m => ({ ...menuOut(m), version: m.updatedAt.getTime() })),
       tables,
     };

@@ -1,0 +1,4 @@
+ALTER TABLE "Setting"
+  ADD COLUMN "brandFont" TEXT NOT NULL DEFAULT 'default',
+  ADD COLUMN "brandColor" TEXT NOT NULL DEFAULT '#1d5a3b',
+  ADD COLUMN "logo" TEXT NOT NULL DEFAULT '';

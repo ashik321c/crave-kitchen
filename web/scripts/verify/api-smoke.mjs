@@ -261,6 +261,25 @@ ok((await owner('PUT','/api/menu',{...edit,version:updated.version})).s===409,'s
 const fresh=(await owner('GET','/api/state?since=0')).j.config.menu.find(m=>m.id===updated.id);
 ok(!fresh.avail && (await owner('PUT','/api/menu',{...edit,version:fresh.version,photo:null})).j.item?.photo==='','fresh edit removes photo');
 
+// Shop branding is shared while the device's display mode stays local.
+const style={color:'#155bb4',font:'classic',logo:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='};
+ok((await kitchen('PUT','/api/appearance',style)).s===403 && (await worker('PUT','/api/appearance',style)).s===403,'branding limited to owner/admin');
+ok((await owner('PUT','/api/appearance',{...style,color:'bad'})).s===400 && (await owner('PUT','/api/appearance',{...style,font:'invalid'})).s===400,'invalid color and font rejected');
+ok((await owner('PUT','/api/appearance',{...style,logo:'data:image/svg+xml;base64,AAAA'})).s===400,'unsupported logo rejected');
+const brand=(await owner('PUT','/api/appearance',style)).j.appearance;
+ok(brand?.logo.startsWith('/api/photo/logo?v=') && (await fetch(BASE+brand.logo)).headers.get('content-type')==='image/png','logo stored and served');
+for(const path of ['/api/auth/staff','/api/public/menu','/api/public/table/'+tok]){
+  const a=(await anon('GET',path)).j.appearance;
+  ok(a?.color===style.color && a.font===style.font && a.logo===brand.logo,'branding synced to '+path.split('/').slice(0,4).join('/'));
+}
+const menuPage=await (await fetch(BASE+'/menu')).text();
+ok(menuPage.includes(brand.logo)&&menuPage.includes('Georgia')&&menuPage.includes(style.color),'takeaway page renders branding');
+ok((await owner('PUT','/api/appearance',{color:'#007878',font:'rounded'})).j.appearance.logo===brand.logo,'changing color preserves logo');
+const device=(await waiter('GET','/api/state?since=0')).j.config.settings.appearance;
+ok(device.font==='rounded' && device.color==='#007878' && device.logo===brand.logo,'another staff device gets branding');
+const resetBrand=(await owner('PUT','/api/appearance',{font:'default',color:'#1d5a3b',logo:null})).j.appearance;
+ok(!resetBrand.logo && (await fetch(BASE+brand.logo)).status===404,'reset removes logo');
+
 // security headers + login lockout
 const h = await fetch(BASE + '/staff');
 ok(h.headers.get('x-frame-options') === 'DENY' && (h.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'"), 'security headers present');

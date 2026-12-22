@@ -69,6 +69,7 @@ enter('worker','#kitchen');
 assert.match(elements['#view'].innerHTML,/Preparing/);
 assert.match(enter('manager','#setup'),/#reports/);
 assert.match(elements['#view'].innerHTML,/Manage staff/);
+assert.match(elements['#view'].innerHTML,/data-act="shop-edit"/);
 assert.match(elements['#view'].innerHTML,/data-act="item-new"/);
 assert.match(elements['#view'].innerHTML,/aria-label="Edit Mineral Water"/);
 assert.match(elements['#view'].innerHTML,/Serve directly/);
@@ -77,6 +78,7 @@ handlers.input({target:{closest:()=>({dataset:{in:'item-query'},value:'mineral w
 assert.match(elements['#item-list'].innerHTML,/Mineral Water/);
 assert.doesNotMatch(elements['#item-list'].innerHTML,/Shawarma/);
 enter('kitchen','#setup');
+assert.doesNotMatch(elements['#view'].innerHTML,/data-act="shop-edit"/);
 assert.doesNotMatch(elements['#view'].innerHTML,/data-act="item-(new|edit)"/);
 assert.match(elements['#view'].innerHTML,/data-ch="menu-avail"/);
 enter('kitchen','#kitchen');

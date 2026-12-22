@@ -1,3 +1,4 @@
+import { appearance } from '@/lib/appearance';
 import type { Metadata } from 'next';
 import { db } from '@/lib/db';
 import { menuOut } from '@/lib/menu';
@@ -12,7 +13,7 @@ export default async function MenuPage() {
   return (
     <CustomerApp
       mode={{ kind: 'take' }}
-      initial={{ restaurant: s?.name || 'CRAVE KITCHEN', address: s?.address || '', phone: s?.phone || '', currency: s?.currency || '₹', gstRate: (s?.gstBp ?? 500) / 100, requireApproval: true, menu: menu.map(menuOut) }}
+      initial={{ appearance: appearance(s), restaurant: s?.name || 'CRAVE KITCHEN', address: s?.address || '', phone: s?.phone || '', currency: s?.currency || '₹', gstRate: (s?.gstBp ?? 500) / 100, requireApproval: true, menu: menu.map(menuOut) }}
     />
   );
 }
