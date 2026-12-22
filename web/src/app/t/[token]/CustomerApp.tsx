@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { readDraft } from './draft';
 import { CatDoodle, Dallah, Lantern, MandiPot, Squiggle, TeaGlass } from './Doodles';
 
 type Size = { n: string; p: number };
@@ -107,6 +108,28 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
   // House specials: the first dishes with photos from the signature categories.
   const specials = useMemo(() => (info?.menu || []).filter((m) => m.avail && m.photo && (m.cat === 'Mandi & Madfoon' || m.cat === 'Al Faham & Grills')).slice(0, 6), [info]);
   const priceOf = (l: Line) => { const m = byId.get(l.mid); if (!m) return 0; return m.sizes.length ? m.sizes.find((s) => s.n === l.size)?.p ?? 0 : m.price; };
+  const cartKey = 'cart:v1:' + storeKey(mode);
+  const [restored, setRestored] = useState('');
+  useEffect(() => {
+    if (!info || restored === cartKey) return;
+    let lines: Line[] = [];
+    try {
+      const saved = readDraft(localStorage.getItem(cartKey), byId);
+      lines = saved.lines;
+      if (saved.removed) say('Some dishes are unavailable. Please review your cart.');
+    } catch { /* browser storage disabled */ }
+    setCart(lines);
+    setRestored(cartKey);
+  }, [cartKey, info, byId, restored, say]);
+
+  useEffect(() => {
+    if (restored !== cartKey) return;
+    try {
+      if (cart.length) localStorage.setItem(cartKey, JSON.stringify({ lines: cart, expires: Date.now() + 4 * 3600000 }));
+      else localStorage.removeItem(cartKey);
+    } catch { say('Cart cannot be saved on this device. Keep this tab open.'); }
+  }, [cart, restored, cartKey, say]);
+
   const qtyOf = (id: string) => cart.filter((l) => l.mid === id).reduce((s, l) => s + l.qty, 0);
   const count = cart.reduce((s, l) => s + l.qty, 0);
   const sub = cart.reduce((s, l) => s + priceOf(l) * l.qty, 0);
@@ -146,7 +169,7 @@ export default function CustomerApp({ mode, initial }: { mode: Mode; initial?: M
       try { localStorage.setItem('crev_me', JSON.stringify({ name: name.trim(), phone: take ? phone : '' })); } catch { /* ignore */ }
       setCart([]); setSheet(false); window.scrollTo({ top: 0, behavior: 'smooth' });
       say(take ? 'Order sent! We will confirm it shortly.' : info?.requireApproval ? 'Order sent! A staff member will confirm it shortly.' : 'Order sent to the kitchen!');
-    } catch { say('No internet connection. Your order was not sent.'); }
+    } catch { say('Order status unknown. Check with the restaurant before sending again.'); }
     finally { setSending(false); }
   }
 

@@ -1,12 +1,18 @@
 import type { Metadata, Viewport } from 'next';
-import { Caveat, Kalam } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-// Chalk-board handwriting for the customer menu (self-hosted by Next.js, no requests to Google from browsers).
-const chalk = Caveat({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-caveat', display: 'swap' });
-const hand = Kalam({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-kalam', display: 'swap' });
+// Bundle the menu fonts so a build needs no Google Fonts connection.
+const chalk = localFont({ src: [
+  { path: './fonts/caveat-latin-600-normal.woff2', weight: '600' },
+  { path: './fonts/caveat-latin-700-normal.woff2', weight: '700' }
+], variable: '--font-caveat', display: 'swap' });
+const hand = localFont({ src: [
+  { path: './fonts/kalam-latin-400-normal.woff2', weight: '400' },
+  { path: './fonts/kalam-latin-700-normal.woff2', weight: '700' }
+], variable: '--font-kalam', display: 'swap' });
 
-export const metadata: Metadata = { title: 'CREV KITCHEN', description: 'Order from your table' };
+export const metadata: Metadata = { title: 'CRAVE KITCHEN', description: 'Order from your table' };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#1C3527' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

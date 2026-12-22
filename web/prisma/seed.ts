@@ -13,7 +13,7 @@ const db = new PrismaClient({ adapter: new PrismaPg(pgConfig((process.env.SUPABA
 
 
 async function main() {
-  await db.setting.upsert({ where: { id: 1 }, update: {}, create: { id: 1, name: 'CREV KITCHEN' } });
+  await db.setting.upsert({ where: { id: 1 }, update: {}, create: { id: 1, name: 'CRAVE KITCHEN' } });
   await db.counter.upsert({ where: { id: 'main' }, update: {}, create: { id: 'main' } });
   if ((await db.menuItem.count()) === 0) {
     const photo = (id: string) => (fs.existsSync(path.join(process.cwd(), 'public/dishes', id + '.jpg')) ? `/dishes/${id}.jpg` : '');

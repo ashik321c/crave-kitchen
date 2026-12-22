@@ -13,7 +13,7 @@ export const GET = handle(async (req, ctx) => {
   if (!t) throw new HttpError(404, 'This QR code is not valid any more. Please ask a staff member.', 'bad_token');
   const [s, menu] = await Promise.all([db.setting.findUnique({ where: { id: 1 } }), db.menuItem.findMany({ orderBy: [{ sort: 'asc' }, { id: 'asc' }] })]);
   return json({
-    restaurant: s?.name || 'CREV KITCHEN', currency: s?.currency || '₹', gstRate: (s?.gstBp ?? 500) / 100, requireApproval: s?.requireApproval ?? true,
+    restaurant: s?.name || 'CRAVE KITCHEN', currency: s?.currency || '₹', gstRate: (s?.gstBp ?? 500) / 100, requireApproval: s?.requireApproval ?? true,
     table: { name: t.name, zone: t.zone },
     menu: menu.map(menuOut),
   });

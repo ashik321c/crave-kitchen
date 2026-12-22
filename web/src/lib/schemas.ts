@@ -24,7 +24,7 @@ export const createOrderSchema = z.object({
 export const opSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('ks'), ks: z.enum(['preparing', 'ready', 'served']) }),
   z.object({ op: z.literal('done'), index: z.number().int().min(0).max(200), done: z.boolean() }),
-  z.object({ op: z.literal('settle'), method: z.enum(['Cash', 'Card', 'UPI']) }),
+  z.object({ op: z.literal('settle'), expectedTotal: z.number().int().nonnegative(), expectedKot: z.number().int().positive(), method: z.enum(['Cash', 'Card', 'UPI']) }),
   z.object({ op: z.literal('cancel') }),
 ]);
 

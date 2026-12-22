@@ -28,7 +28,7 @@ export const GET = handle(async (req) => {
       db.diningTable.findMany({ orderBy: [{ sort: 'asc' }, { id: 'asc' }], select: { id: true, name: true, zone: true, seats: true } }),
     ]);
     config = {
-      settings: { name: s?.name || 'CREV KITCHEN', address: s?.address || '', phone: s?.phone || '', gstin: s?.gstin || '', gstRate: (s?.gstBp ?? 500) / 100, currency: s?.currency || '₹', requireApproval: s?.requireApproval ?? true },
+      settings: { name: s?.name || 'CRAVE KITCHEN', address: s?.address || '', phone: s?.phone || '', gstin: s?.gstin || '', gstRate: (s?.gstBp ?? 500) / 100, currency: s?.currency || '₹', requireApproval: s?.requireApproval ?? true },
       menu: menu.map(menuOut),
       tables,
     };
@@ -45,7 +45,7 @@ export const GET = handle(async (req) => {
     ? await db.auditLog.findMany({ orderBy: { at: 'desc' }, take: 80 })
     : undefined;
   return json({
-    now, cv, epoch: s?.epoch ?? 0, me, permissions: permissionsFor(me.role), config,
+    shopLocal: process.env.SHOP_LOCAL === '1', now, cv, epoch: s?.epoch ?? 0, me, permissions: permissionsFor(me.role), config,
     orders: orders.map(toClient), pending: pending.map(toClient),
     counters: { order: counter?.order ?? 0, kot: counter?.kot ?? 0 },
     staff,

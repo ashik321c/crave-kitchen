@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import { db } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Privacy notice · CREV KITCHEN' };
+export const metadata: Metadata = { title: 'Privacy notice · CRAVE KITCHEN' };
 
 /** Plain-language privacy notice for customers who order by QR code or the menu link. */
 export default async function Privacy() {
   const s = await db.setting.findUnique({ where: { id: 1 } });
-  const name = s?.name || 'CREV KITCHEN';
+  const name = s?.name || 'CRAVE KITCHEN';
   const contact = [s?.phone, s?.address].filter(Boolean).join(' · ');
   return (
     <main className="mx-auto max-w-2xl p-4 pb-12 sm:p-8">

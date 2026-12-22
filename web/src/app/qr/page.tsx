@@ -29,7 +29,7 @@ export default async function QrSheet() {
       <section className="mb-6 flex break-inside-avoid flex-wrap items-center gap-4 rounded-2xl border-2 border-dashed border-brand bg-white p-4">
         <div className="w-28 flex-none" dangerouslySetInnerHTML={{ __html: menuSvg }} />
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-bold uppercase tracking-[.12em] text-brand">{s?.name || 'CREV KITCHEN'}</div>
+          <div className="text-xs font-bold uppercase tracking-[.12em] text-brand">{s?.name || 'CRAVE KITCHEN'}</div>
           <div className="text-2xl font-extrabold">Our menu</div>
           <div className="text-sm font-semibold">Scan to see the menu &amp; order takeaway</div>
           <a href={menuUrl} className="no-print mt-1 block break-all text-sm text-brand underline">{menuUrl}</a>
@@ -39,7 +39,7 @@ export default async function QrSheet() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 print:grid-cols-3">
         {cards.map(({ t, svg, url }) => (
           <section key={t.id} className="flex break-inside-avoid flex-col items-center gap-2 rounded-2xl border-2 border-brand bg-white p-4 text-center">
-            <div className="text-xs font-bold uppercase tracking-[.12em] text-brand">{s?.name || 'CREV KITCHEN'}</div>
+            <div className="text-xs font-bold uppercase tracking-[.12em] text-brand">{s?.name || 'CRAVE KITCHEN'}</div>
             <div className="w-full max-w-[180px]" dangerouslySetInnerHTML={{ __html: svg }} />
             <div className="text-3xl font-extrabold">{t.name}</div>
             <div className="text-sm font-semibold">Scan to see the menu &amp; order</div>

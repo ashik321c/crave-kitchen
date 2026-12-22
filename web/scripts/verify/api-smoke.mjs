@@ -39,6 +39,9 @@ ok((await waiter('POST', '/api/staff', { name: 'x', role: 'manager', pin: '1111'
 let r = await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A1', items: [{ mid: 'm117', qty: 1, note: 'less spicy' }, { mid: 'm119', qty: 2 }] });
 ok(r.s === 201 && r.j.order.no >= 1 && r.j.order.total === 460 + 23, 'waiter places order, server prices (₹483)', JSON.stringify(r.j).slice(0, 200));
 const o1 = r.j.order;
+const kitchenView = (await kitchen('GET', '/api/state?since=0')).j;
+ok(kitchenView.orders.some(o => o.id === o1.id && o.ks === 'new'), 'kitchen sees waiter ticket');
+if (process.env.SHOP_LOCAL === '1') ok(kitchenView.shopLocal === true, 'local server indicator');
 ok((await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A1', items: [{ mid: 'm120', qty: 1 }] })).s === 409, 'second open bill on same table refused');
 ok((await waiter('POST', '/api/orders', { type: 'take', customer: 'X', items: [{ mid: 'm120', qty: 1 }], discType: 'pct', discVal: 10 })).s === 403, 'waiter cannot give discount');
 ok((await waiter('POST', '/api/orders', { type: 'dine', tableId: 'A2', items: [{ mid: 'm109', qty: 1 }] })).s === 409, 'sold-out dish refused');
@@ -51,7 +54,7 @@ ok((await kitchen('PATCH', '/api/orders/' + o1.id, { op: 'ks', ks: 'preparing' }
 ok((await kitchen('PATCH', '/api/orders/' + o1.id, { op: 'ks', ks: 'preparing' })).s === 409, 'stale bump refused');
 ok((await kitchen('PATCH', '/api/orders/' + o1.id, { op: 'ks', ks: 'ready' })).s === 200, 'kitchen → ready');
 ok((await waiter('PATCH', '/api/orders/' + o1.id, { op: 'ks', ks: 'served' })).s === 200, 'waiter marks served');
-ok((await waiter('PATCH', '/api/orders/' + o1.id, { op: 'settle', method: 'Cash' })).s === 403, 'waiter cannot settle');
+ok((await waiter('PATCH', '/api/orders/' + o1.id, { op: 'settle', expectedTotal: o1.total, expectedKot: o1.kotNo, method: 'Cash' })).s === 403, 'waiter cannot settle');
 ok((await kitchen('PATCH', '/api/orders/' + o1.id, { op: 'cancel' })).s === 403, 'kitchen cannot cancel');
 
 // add items
@@ -71,7 +74,9 @@ ok((await anon('POST', '/api/public/order', { token: tok, items: [{ mid: 'm131',
 ok((await anon('POST', '/api/orders/' + ref1 + '/review', { decision: 'accept' })).s === 401, 'customer cannot accept own order');
 let st = (await waiter('GET', '/api/state?since=0')).j;
 ok(st.pending.some((p) => p.id === ref1), 'staff sees pending QR order');
-r = await waiter('POST', '/api/orders/' + ref1 + '/review', { decision: 'accept' });
+const reviews = await Promise.all([waiter, cashier].map(send => send('POST', '/api/orders/' + ref1 + '/review', { decision: 'accept' })));
+ok(reviews.filter(x => x.s === 200).length === 1 && reviews.some(x => x.s === 409), 'simultaneous QR acceptance merges once');
+r = reviews.find(x => x.s === 200);
 ok(r.s === 200 && r.j.order.id === o1.id && r.j.order.items.length === 4, 'accept merges into table A1 open bill');
 ok((await waiter('POST', '/api/orders/' + ref1 + '/review', { decision: 'accept' })).s === 409, 'double accept refused');
 let ps = (await anon('GET', `/api/public/orders?token=${tok}&ids=${ref1}`)).j.orders[0];
@@ -90,9 +95,18 @@ ok(res.every((x) => x.s === 201) && new Set(nos).size === 8, 'parallel orders �
 const race = await Promise.all([waiter('POST', '/api/orders', { type: 'dine', tableId: 'B4', items: [{ mid: 'm120', qty: 1 }] }), cashier('POST', '/api/orders', { type: 'dine', tableId: 'B4', items: [{ mid: 'm121', qty: 1 }] })]);
 ok(race.filter((x) => x.s === 201).length === 1 && race.some((x) => x.s === 409), 'same table race → only one bill', race.map((x) => x.s).join(','));
 
+// A modal opened before the additions must not settle the newer amount.
+const billUrl = '/api/orders/' + o1.id;
+ok((await cashier('PATCH', billUrl, { op: 'settle', expectedTotal: o1.total, expectedKot: o1.kotNo, method: 'Cash' })).s === 409, 'stale amount refused');
+const additions = await Promise.all([cashier, waiter].map(send => send('POST', billUrl + '/items', { items: [{ mid: 'm143', qty: 1 }] })));
+const current = additions.map(a => a.j.order).sort((a,b) => b.kotNo - a.kotNo)[0];
+ok(additions.every(a => a.s === 200) && current.items.length === 6 && current.sub === current.items.reduce((sum, line) => sum + line.price * line.qty, 0), 'concurrent additions retain both lines and totals');
+const reviewed = { expectedTotal: current.total, expectedKot: current.kotNo };
 // settle + double settle
-ok((await cashier('PATCH', '/api/orders/' + o1.id, { op: 'settle', method: 'UPI' })).s === 200, 'cashier settles');
-ok((await cashier('PATCH', '/api/orders/' + o1.id, { op: 'settle', method: 'UPI' })).s === 409, 'double settle refused');
+const settlements = await Promise.all(['UPI','Cash'].map(method => cashier('PATCH', billUrl, { op: 'settle', ...reviewed, method })));
+ok(settlements.filter(x => x.s === 200).length === 1 && settlements.some(x => x.s === 409), 'simultaneous payments record one method');
+ok((await waiter('POST', billUrl + '/items', { items: [{ mid: 'm143', qty: 1 }] })).s === 409, 'cannot change a paid bill');
+ok((await cashier('PATCH', '/api/orders/' + o1.id, { op: 'settle', ...reviewed, method: 'UPI' })).s === 409, 'double settle refused');
 ok((await owner('PATCH', '/api/orders/' + o1.id, { op: 'cancel' })).s === 409, 'paid bill cannot be cancelled');
 
 // integrity in DB

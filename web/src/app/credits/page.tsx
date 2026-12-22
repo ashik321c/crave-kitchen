@@ -4,7 +4,7 @@ import path from 'node:path';
 import { db } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Photo credits · CREV KITCHEN' };
+export const metadata: Metadata = { title: 'Photo credits · CRAVE KITCHEN' };
 
 type Credit = { file: string; author: string; license: string; url: string };
 

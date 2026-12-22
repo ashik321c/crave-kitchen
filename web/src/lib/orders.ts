@@ -20,6 +20,8 @@ const withItems = { items: { orderBy: { pos: 'asc' as const } } };
 type OrderFull = NonNullable<Awaited<ReturnType<typeof loadOrder>>>;
 
 async function loadOrder(tx: Tx, id: string) {
+  // Serialize all mutations before reading lines or computing totals.
+  await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${id} FOR UPDATE`;
   return tx.order.findUnique({ where: { id }, include: withItems });
 }
 
@@ -102,7 +104,10 @@ async function nextNumbers(tx: Tx, bill: boolean) {
 }
 
 async function openBillFor(tx: Tx, tableId: string) {
-  return tx.order.findFirst({ where: { tableId, status: 'running', type: 'dine' }, include: withItems });
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM "Order" WHERE "tableId" = ${tableId}
+    AND status = 'running' AND type = 'dine' FOR UPDATE`;
+  return rows.length ? loadOrder(tx, rows[0].id) : null;
 }
 
 export type CreateIn = {
@@ -258,7 +263,7 @@ const NEXT: Record<string, string> = { new: 'preparing', preparing: 'ready', rea
 export type OpIn =
   | { op: 'ks'; ks: 'preparing' | 'ready' | 'served' }
   | { op: 'done'; index: number; done: boolean }
-  | { op: 'settle'; method: 'Cash' | 'Card' | 'UPI' }
+  | { op: 'settle'; expectedTotal: number; expectedKot: number; method: 'Cash' | 'Card' | 'UPI' }
   | { op: 'cancel' };
 
 export async function applyOp(staff: StaffCtx, id: string, input: OpIn, can: (a: 'order.kitchen' | 'order.serve' | 'order.settle' | 'order.cancel') => boolean) {
@@ -282,6 +287,9 @@ export async function applyOp(staff: StaffCtx, id: string, input: OpIn, can: (a:
       await tx.order.update({ where: { id }, data: { updatedAt: new Date() } });
     } else if (input.op === 'settle') {
       if (!can('order.settle')) throw new HttpError(403, 'Only a cashier or manager can settle bills.', 'forbidden');
+      if (o.total !== input.expectedTotal || o.kotNo !== input.expectedKot) {
+        throw new HttpError(409, 'Bill changed. Reopen and review the amount before payment.', 'stale');
+      }
       const r = await tx.order.updateMany({ where: { id, status: 'running' }, data: { status: 'paid', paidAt: new Date(), method: input.method } });
       if (!r.count) throw new HttpError(409, 'This bill is already closed.', 'closed');
       await audit(tx, actor, 'Bill settled', 'order', billNo(o.no), { status: 'running' }, { status: 'paid', method: input.method, total: o.total });

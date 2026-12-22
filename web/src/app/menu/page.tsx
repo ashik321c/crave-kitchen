@@ -4,7 +4,7 @@ import { menuOut } from '@/lib/menu';
 import CustomerApp from '../t/[token]/CustomerApp';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Menu & takeaway · CREV KITCHEN', description: 'See dishes, photos and prices, and order takeaway from CREV KITCHEN' };
+export const metadata: Metadata = { title: 'Menu & takeaway · CRAVE KITCHEN', description: 'See dishes, photos and prices, and order takeaway from CRAVE KITCHEN' };
 
 /** Public menu link / door QR: photos, sizes, prices and takeaway ordering (staff approve every order). */
 export default async function MenuPage() {
@@ -12,7 +12,7 @@ export default async function MenuPage() {
   return (
     <CustomerApp
       mode={{ kind: 'take' }}
-      initial={{ restaurant: s?.name || 'CREV KITCHEN', address: s?.address || '', phone: s?.phone || '', currency: s?.currency || '₹', gstRate: (s?.gstBp ?? 500) / 100, requireApproval: true, menu: menu.map(menuOut) }}
+      initial={{ restaurant: s?.name || 'CRAVE KITCHEN', address: s?.address || '', phone: s?.phone || '', currency: s?.currency || '₹', gstRate: (s?.gstBp ?? 500) / 100, requireApproval: true, menu: menu.map(menuOut) }}
     />
   );
 }
